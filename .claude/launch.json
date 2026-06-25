@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 4321
+    },
+    {
+      "name": "portfolio-proto",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8137",
+        "--directory",
+        "C:\\Users\\Shott\\Downloads\\design_handoff_portfolio",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8137
+    }
+  ]
+}

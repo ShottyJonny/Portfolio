@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" style="color:#e0c882" role="img" aria-label="Concierge &amp; Co">
+  <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 9 32 53"></path>
+    <path d="M53 9 32 53"></path>
+    <path d="M25 9 32 25"></path>
+    <path d="M39 9 32 25"></path>
+  </g>
+  <path d="M29.5 25 H34.5 L33.5 30 H30.5 Z" fill="currentColor"></path>
+  <path d="M30.5 30 L28 45 L32 51 L36 45 L33.5 30 Z" fill="currentColor"></path>
+</svg>

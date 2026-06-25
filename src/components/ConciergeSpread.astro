@@ -1,0 +1,242 @@
+---
+// B. Concierge & Co — flagship. Dark column is two-tier: purpose, then plumbing.
+// Content verified against the repo (VERIFIED-CONTENT.md §1).
+const steps = [
+  { n: '01', title: 'Pull & tag', detail: 'Google Places + heuristic rules + a Claude Haiku tagger (confidence + evidence)' },
+  { n: '02', title: 'Honest curation', detail: 'Claude names the local canon; tourist traps & famous-but-mediocre culled — with a count-parity guarantee' },
+  { n: '03', title: 'Bayesian re-rank', detail: 'Weighted rating (volume vs. stars) · trending velocity · For-You boost' },
+  { n: '04', title: 'Book & Pro', detail: 'Reservations · Stripe-gated Pro tier', accent: true },
+];
+const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Places', 'PostHog'];
+---
+
+<section class="split" aria-label="Concierge &amp; Co" data-spotlight="left">
+  <!-- LEFT — how it works -->
+  <div class="col col--dark">
+    <div class="col__inner work">
+      <img class="brandmark" src="/assets/concierge/tie-mark.svg" alt="Concierge & Co" width="46" height="46" />
+      <p class="kicker">01 / Concierge &amp; Co</p>
+      <p class="eyebrow eyebrow--gold">The Intelligence — How it works</p>
+      <h2 class="headline">Built to ignore the tourist traps.</h2>
+      <p class="body">
+        Most discovery apps sort by star rating and hand you the same famous,
+        overpriced, mediocre places. Concierge's engine is built to do the
+        opposite — surface what a discerning local actually sends people to.
+      </p>
+
+      <ol class="pipeline">
+        {steps.map((s) => (
+          <li class:list={['step', { 'step--accent': s.accent }]}>
+            <span class="step__n">{s.n}</span>
+            <span class="step__text">
+              <span class="step__title">{s.title}</span>
+              <span class="step__detail">{s.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <ul class="chips" aria-label="Stack">
+        {chips.map((c) => <li class="chip">{c}</li>)}
+      </ul>
+
+      <p class="note">Reactive-only caching — respects Google's ToS, no eager prefetch.</p>
+      <p class="proof"><span class="dot" aria-hidden="true"></span>Live on web + iOS · App Store</p>
+    </div>
+  </div>
+
+  <!-- RIGHT — how it looks -->
+  <div class="col col--light">
+    <div class="col__inner present">
+      <p class="eyebrow eyebrow--terracotta">The Presentation — How it looks</p>
+      <h2 class="headline headline--light">Vibe, made tangible.</h2>
+      <p class="body body--light">
+        The same intelligence, made effortless to feel and choose — warm imagery,
+        tactile tag pills, a calm reservation flow.
+      </p>
+
+      <figure class="pcard">
+        <div
+          class="pcard__media"
+          style="background-image:url(/assets/photography/among-giants.jpg)"
+        >
+          <span class="pcard__label">The Overlook</span>
+          <span class="pcard__meta">Open · 0.4 mi</span>
+        </div>
+        <div class="pcard__body">
+          <ul class="pcard__tags">
+            <li>rooftop</li>
+            <li>low-key</li>
+            <li>cocktails</li>
+          </ul>
+          <div class="pcard__row">
+            <span class="pcard__rating">★ 4.6 · 612 reviews</span>
+            <span class="pcard__reserve">Reserve</span>
+          </div>
+        </div>
+      </figure>
+      <figcaption class="caption">UI study · swap for a real conciergeapp.vip capture</figcaption>
+    </div>
+  </div>
+</section>
+
+<style>
+  .brandmark {
+    width: 46px;
+    height: 46px;
+    opacity: 0.95;
+  }
+  .headline {
+    font-family: var(--font-display);
+    font-weight: 200;
+    font-size: clamp(30px, 3.4vw, 48px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  .body {
+    max-width: 40ch;
+    color: var(--d-soft);
+  }
+  .body--light { color: var(--l-soft); margin-left: auto; }
+
+  /* --- pipeline --- */
+  .pipeline {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .step {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    background: var(--d-panel);
+    border: 1px solid var(--d-hairline);
+    border-radius: var(--r-step);
+    padding: 13px 15px;
+  }
+  .step--accent {
+    background: rgba(232, 177, 76, 0.08);
+    border-color: rgba(232, 177, 76, 0.35);
+  }
+  .step__n {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--d-accent);
+    flex-shrink: 0;
+  }
+  .step__text { display: flex; flex-direction: column; gap: 3px; }
+  .step__title { font-weight: 600; font-size: 14px; color: var(--d-ink); }
+  .step__detail {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--d-soft);
+  }
+
+  /* --- chips --- */
+  .chips {
+    list-style: none;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 9px;
+    border: 1px solid var(--d-hairline);
+    border-radius: var(--r-chip);
+    color: var(--d-soft-2);
+  }
+
+  .note { font-family: var(--font-mono); font-size: 11px; color: var(--d-dim); }
+  .proof {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--d-accent);
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--d-live);
+    box-shadow: 0 0 8px var(--d-live);
+  }
+
+  /* --- presentation card (real Concierge palette) --- */
+  .pcard {
+    width: 100%;
+    max-width: 22rem;
+    margin: 0.5rem 0 0 auto;
+    background: var(--cg-card);
+    color: var(--cg-ink);
+    border-radius: var(--r-card);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    text-align: left;
+  }
+  .pcard__media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background-size: cover;
+    background-position: center;
+  }
+  .pcard__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(15, 15, 15, 0.85));
+  }
+  .pcard__label,
+  .pcard__meta {
+    position: absolute;
+    z-index: 1;
+    bottom: 12px;
+    font-family: var(--font-display);
+  }
+  .pcard__label { left: 14px; font-size: 18px; color: #fff; }
+  .pcard__meta {
+    right: 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--cg-ink-2);
+  }
+  .pcard__body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .pcard__tags { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+  .pcard__tags li {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: var(--r-pill);
+    background: rgba(224, 200, 130, 0.14);
+    color: var(--cg-gold);
+    border: 1px solid rgba(224, 200, 130, 0.25);
+  }
+  .pcard__row { display: flex; align-items: center; justify-content: space-between; }
+  .pcard__rating { font-size: 12px; color: var(--cg-ink-2); }
+  .pcard__reserve {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2a2204;
+    background: var(--cg-gold);
+    padding: 6px 16px;
+    border-radius: var(--r-pill);
+  }
+  .caption {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--l-dim);
+    margin-left: auto;
+  }
+
+  @media (max-width: 880px) {
+    .body--light, .pcard, .caption { margin-left: 0; margin-right: auto; }
+    .pcard { margin-top: 0.5rem; }
+  }
+</style>

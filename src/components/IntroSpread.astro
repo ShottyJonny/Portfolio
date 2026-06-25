@@ -1,0 +1,39 @@
+---
+// A. Intro spread — teaches the dark="how it works" / light="how it looks" rule.
+---
+
+<section class="split split--hero" aria-label="Introduction" data-spotlight="center">
+  <div class="col col--dark">
+    <div class="col__inner">
+      <p class="eyebrow eyebrow--gold">Engineering — How it works</p>
+      <h1 class="display">Under the hood.</h1>
+      <p class="lede">
+        The logic, the data, and the AI that decide what you see — and when.
+      </p>
+    </div>
+  </div>
+
+  <div class="col col--light">
+    <div class="col__inner">
+      <p class="eyebrow eyebrow--terracotta">Design — How it looks</p>
+      <h1 class="display">On the surface.</h1>
+      <p class="lede">
+        The presentation and the systems people actually feel — pixel, type, and motion.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .split--hero {
+    min-height: 100vh;
+  }
+  .split--hero .col {
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .split--hero .col {
+      min-height: 56vh;
+    }
+  }
+</style>

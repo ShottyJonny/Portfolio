@@ -1,0 +1,312 @@
+/* =========================================================================
+   Jon Hoffman — Portfolio · global tokens + base
+   Token values per BUILD-BRIEF.md §7 and the prototype README §Design Tokens.
+   ========================================================================= */
+
+:root {
+  /* ---- Portfolio shell — DARK column ("how it works") ---- */
+  --d-bg:        #0d0f15;
+  --d-panel:     #14171f;
+  --d-ink:       #f5f3ee;
+  --d-soft:      #a8a59f;
+  --d-soft-2:    #b6b3ad;
+  --d-dim:       #6d6a64;
+  --d-hairline:  rgba(255, 255, 255, 0.10);
+  --d-accent:    #e8b14c; /* gold */
+  --d-live:      #6ee787;
+
+  /* ---- Portfolio shell — LIGHT column ("how it looks") ---- */
+  --l-bg:        #f7f4ee;
+  --l-panel:     #ffffff;
+  --l-ink:       #1a1714;
+  --l-soft:      #5b544a;
+  --l-dim:       #9a8f7f;
+  --l-hairline:  rgba(0, 0, 0, 0.10);
+  --l-accent:    #b4552f; /* terracotta */
+
+  /* ---- The seam ---- */
+  --seam:        #b98a3c;
+  --seam-glow:   rgba(232, 177, 76, 0.55);
+
+  /* ---- Project palettes (used inside each project's cards) ---- */
+  /* Concierge — luxury editorial (real tokens · packages/web/src/index.css) */
+  --cg-gold:        #e0c882;
+  --cg-gold-hover:  #e8d494;
+  --cg-black:       #0f0f0f;
+  --cg-card:        #1a1a1a;
+  --cg-elevated:    #242424;
+  --cg-ink:         #f5f5f5;
+  --cg-ink-2:       #b8b0a0;
+  --cg-ink-3:       #706860;
+  --cg-on-accent:   #0f0f0f; /* text on gold */
+  --cg-on-photo:    #f5e9c8; /* warm cream on photo scrims */
+  --cg-foil:        linear-gradient(135deg, #f1d899 0%, #e0c882 60%, #c9a651 100%);
+  --cg-bordeaux:    #6b1f2e; /* light-mode accent register */
+  --cg-radius:      12px;
+  /* Ledger — "Town Hall" (dark-first) */
+  --lg-emerald:  #02221e;
+  --lg-emerald-2:#15392f;
+  --lg-brass:    #c79a3f;
+  --lg-brass-br: #e2bb5f;
+  --lg-parch:    #efe5cf;
+  --lg-ink-deep: #1d2a23;
+
+  /* ---- Type ---- */
+  --font-display: "Spectral", Georgia, "Times New Roman", serif;
+  --font-sans:    "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ---- Radii ---- */
+  --r-card:  14px;
+  --r-step:   9px;
+  --r-chip:   6px;
+  --r-pill:  99px;
+
+  /* ---- Shadow ---- */
+  --shadow-card: 0 30px 60px -36px rgba(0, 0, 0, 0.3);
+
+  /* ---- Motion ---- */
+  --ease-reveal: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-zoom:   cubic-bezier(0.66, 0, 0.34, 1);
+  --dur-reveal:  0.85s;
+}
+
+/* ---- Reset / base ---- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--d-ink);
+  background: var(--d-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img { display: block; max-width: 100%; }
+
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 300; }
+
+a { color: inherit; }
+
+/* ---- Shared type roles ---- */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.display {
+  font-weight: 200;
+  font-size: clamp(40px, 6vw, 82px);
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+}
+
+.lede {
+  max-width: 34ch;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.55;
+}
+
+/* ---- Split layout (shared across every spread) ---- */
+.seam {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 100vh;
+  transform: translateX(-0.5px);
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--seam) 12%,
+    var(--seam) 88%,
+    transparent
+  );
+  box-shadow: 0 0 14px var(--seam-glow);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.split {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.col {
+  display: flex;
+  align-items: flex-start;
+  padding: clamp(2rem, 5vw, 6rem);
+}
+.col--dark  { background: var(--d-bg);  color: var(--d-ink); }
+.col--light { background: var(--l-bg);  color: var(--l-ink); }
+
+.col__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 34rem;
+}
+.col--dark  .col__inner { margin-right: auto; }
+.col--light .col__inner { margin-left: auto; text-align: right; align-items: flex-end; }
+
+.eyebrow--gold       { color: var(--d-accent); }
+.eyebrow--terracotta { color: var(--l-accent); }
+
+/* project kicker (01 / Concierge & Co) */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--d-dim);
+}
+
+/* --- Mobile baseline: stack to bands (hybrid hero comes later) --- */
+@media (max-width: 880px) {
+  .split { grid-template-columns: 1fr; }
+  .seam,
+  .stage { display: none; }
+  .col--light .col__inner {
+    margin-left: 0;
+    text-align: left;
+    align-items: flex-start;
+  }
+}
+
+/* ---- Stage spotlight (scroll-driven: a light pool sweeps across the seam,
+   throwing the active side into light and the other into shadow) ---- */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.stage__shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  opacity: 0;
+  transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.stage__shade--left {
+  left: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.1));
+}
+.stage__shade--right {
+  right: 0;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.1));
+}
+.stage__glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 80vmin;
+  height: 80vmin;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 238, 205, 0.12),
+    rgba(255, 238, 205, 0) 70%
+  );
+  transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+.stage[data-spot='left'] .stage__shade--right { opacity: 1; }
+.stage[data-spot='left'] .stage__glow { transform: translate(-50%, -50%) translateX(-25vw); }
+.stage[data-spot='right'] .stage__shade--left { opacity: 1; }
+.stage[data-spot='right'] .stage__glow { transform: translate(-50%, -50%) translateX(25vw); }
+
+/* ---- Shared spread content (used across project spreads) ---- */
+.headline {
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: clamp(30px, 3.4vw, 48px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+.body { max-width: 40ch; color: var(--d-soft); }
+.col--light .body,
+.body--light { color: var(--l-soft); }
+
+.chips { list-style: none; margin: 0.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border: 1px solid var(--d-hairline);
+  border-radius: var(--r-chip);
+  color: var(--d-soft-2);
+}
+
+/* center a column's contents — for showcase beats */
+.col--center { align-items: center; justify-content: center; }
+
+/* ---- Phone device frame (app screenshots) ---- */
+.device--phone {
+  position: relative;
+  width: min(290px, 78%);
+  aspect-ratio: 9 / 19.5;
+  border-radius: 40px;
+  padding: 9px;
+  background: #0a0a0a;
+  box-shadow: var(--shadow-card), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.device__screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 31px;
+  overflow: hidden;
+  background: #14171f;
+}
+.device__screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.shot-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--d-dim);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.025) 0 8px,
+    transparent 8px 16px
+  );
+}
+
+/* ---- Reduced motion: everything static ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
