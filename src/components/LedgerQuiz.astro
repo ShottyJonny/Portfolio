@@ -423,6 +423,7 @@ const axesData = axes.map((a) => ({ key: a.key, pos: a.pos, left: a.left, right:
     border-radius: 12px;
     box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.65);
     padding: 12px 14px;
+    height: 148px;              /* fixed so varying question length can't reflow the page */
     display: flex;
     flex-direction: column;
     gap: 7px;
@@ -457,7 +458,7 @@ const axesData = axes.map((a) => ({ key: a.key, pos: a.pos, left: a.left, right:
     color: var(--lg-parch);
     margin: 0;
   }
-  .deck-card__scale { display: flex; gap: 7px; margin-top: 1px; }
+  .deck-card__scale { display: flex; gap: 7px; margin-top: auto; }
   .deck-dot {
     width: 9px;
     height: 9px;
