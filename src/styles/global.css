@@ -4,13 +4,10 @@
    ========================================================================= */
 
 :root {
-  /* Split point between the dark and light columns */
-  --split: 50%;
-
   /* ---- Nav / shell layout ---- */
   --nav-h: 64px;
 
-  /* ---- Portfolio shell — DARK column ("how it works") ---- */
+  /* ---- Portfolio shell — base ("dark shell") ---- */
   --d-bg:        #0d0f15;
   --d-panel:     #14171f;
   --d-ink:       #f5f3ee;
@@ -20,19 +17,6 @@
   --d-hairline:  rgba(255, 255, 255, 0.10);
   --d-accent:    #e8b14c; /* gold */
   --d-live:      #6ee787;
-
-  /* ---- Portfolio shell — LIGHT column ("how it looks") ---- */
-  --l-bg:        #f7f4ee;
-  --l-panel:     #ffffff;
-  --l-ink:       #1a1714;
-  --l-soft:      #5b544a;
-  --l-dim:       #9a8f7f;
-  --l-hairline:  rgba(0, 0, 0, 0.10);
-  --l-accent:    #b4552f; /* terracotta */
-
-  /* ---- The seam ---- */
-  --seam:        #b98a3c;
-  --seam-glow:   rgba(232, 177, 76, 0.55);
 
   /* ---- Project palettes (used inside each project's cards) ---- */
   /* Concierge — luxury editorial (real tokens · packages/web/src/index.css) */
@@ -105,6 +89,8 @@ h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 300; }
 
 a { color: inherit; }
 
+main { scroll-margin-top: var(--nav-h); }
+
 /* ---- Shared type roles ---- */
 .eyebrow {
   font-family: var(--font-mono);
@@ -112,19 +98,6 @@ a { color: inherit; }
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-}
-
-.display {
-  font-weight: 200;
-  font-size: clamp(40px, 6vw, 82px);
-  line-height: 0.98;
-  letter-spacing: -0.028em;
-}
-
-.lede {
-  max-width: 34ch;
-  font-size: clamp(16px, 1.4vw, 19px);
-  line-height: 1.55;
 }
 
 /* ---- Section system (new landing-page shell) ----
@@ -203,71 +176,15 @@ a { color: inherit; }
   .showcase--reverse .showcase__media { order: 0; }
 }
 
-/* ---- Split layout (shared across every spread) ---- */
-.seam {
-  position: fixed;
-  top: 0;
-  left: var(--split);
-  width: 1px;
-  height: 100vh;
-  transform: translateX(-0.5px);
-  background: linear-gradient(
-    180deg,
-    transparent,
-    var(--seam) 12%,
-    var(--seam) 88%,
-    transparent
-  );
-  box-shadow: 0 0 14px var(--seam-glow);
-  z-index: 5;
-  pointer-events: none;
-}
+.eyebrow--gold { color: var(--d-accent); }
 
-.split {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--split) 1fr;
-}
-
-.col {
-  display: flex;
-  align-items: flex-start;
-  padding: clamp(2rem, 5vw, 6rem);
-}
-.col--dark  { background: var(--d-bg);  color: var(--d-ink); }
-.col--light { background: var(--l-bg);  color: var(--l-ink); }
-
-.col__inner {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  width: 100%;
-  max-width: 34rem;
-}
-.col--dark  .col__inner { margin-right: auto; }
-.col--light .col__inner { margin-left: auto; text-align: right; align-items: flex-end; }
-
-.eyebrow--gold       { color: var(--d-accent); }
-.eyebrow--terracotta { color: var(--l-accent); }
-
-/* project kicker (01 / Concierge & Co) */
+/* project kicker (01 / Concierge & Co) — reads chapter ink, falls back to shell dim */
 .kicker {
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--d-dim);
-}
-
-/* --- Mobile baseline: stack to bands (hybrid hero comes later) --- */
-@media (max-width: 880px) {
-  .split { grid-template-columns: 1fr; }
-  .seam { display: none; }
-  .col--light .col__inner {
-    margin-left: 0;
-    text-align: left;
-    align-items: flex-start;
-  }
+  color: var(--ink-3, var(--d-dim));
 }
 
 /* ---- Shared spread content (used across project spreads) ----
@@ -287,8 +204,6 @@ a { color: inherit; }
   color: var(--ink, var(--d-ink));
 }
 .body { max-width: 40ch; color: var(--ink-2, var(--d-soft)); }
-.col--light .body,
-.body--light { color: var(--l-soft); }
 
 .chips { list-style: none; margin: 0.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
@@ -299,9 +214,6 @@ a { color: inherit; }
   border-radius: var(--r-chip);
   color: var(--ink-2, var(--d-soft-2));
 }
-
-/* center a column's contents — for showcase beats */
-.col--center { align-items: center; justify-content: center; }
 
 /* ---- Phone device frame (app screenshots) ---- */
 .device--phone {
