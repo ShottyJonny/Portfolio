@@ -238,14 +238,16 @@ const axesData = axes.map((a) => ({ key: a.key, pos: a.pos, left: a.left, right:
       top.classList.add('shuffling');   // top flies out and over the others
       b1.dataset.pos = 'top';           // the stack advances beneath it
       b2.dataset.pos = 'back1';
-      top.addEventListener('animationend', () => {
+      // Complete on a timer (matched to the 820ms keyframe) rather than
+      // animationend, so a missed event can never strand `busy` and freeze it.
+      window.setTimeout(() => {
         fill(top, questions[nextQ % questions.length]);
         nextQ++;
         top.dataset.pos = 'back2';      // set target before clearing the anim → no jump
         top.classList.remove('shuffling');
         byPos = { top: b1, back1: b2, back2: top };
         busy = false;
-      }, { once: true });
+      }, 840);
     };
 
     let timer: number | undefined;
