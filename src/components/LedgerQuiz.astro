@@ -1,16 +1,39 @@
 ---
-// C3. Ledger — the Quiz. Design-decision showcase: the intro's promise, the ceremony's payoff.
-// Winning design from a 3-approach panel + judge (workflow wf_45b73d18-199) — "the compass as
-// throughline": recreate the reveal ceremony's step 3 (the 4-axis compass animating itself in),
-// with the quiz intro's real quoted line grafted in as quiet chrome, so one card carries both
-// real moments. All copy below is real, pulled from ledger.vote/quiz (intro) and
-// ledger.vote/quiz/results (the "Rewatch ceremony" overlay, step 03/07 "Your Shape").
+// C3. Ledger — the Quiz. Recreates Ledger's real "Your Shape" result compass:
+// the four canonical axes with their exact colors + pole labels
+// (content/quiz/v2/axes.yaml + quiz-design.tsx QUIZ_AXIS_VISUALS), morphing
+// through real classifier archetypes (quiz-classifier-snapshot.test.ts). A
+// dot's distance from centre is the lean magnitude; its label shows the pole.
+// A tiny island cycles the archetypes; reduced-motion holds one static shape.
 const axes = [
-  { side: 'top', name: 'Economic', dot: 'var(--d-live)' },
-  { side: 'right', name: 'National Identity', dot: 'var(--lg-brass-br)' },
-  { side: 'bottom', name: 'Authority & Freedom', dot: '#a78bda' },
-  { side: 'left', name: 'Social & Cultural', dot: '#d98a92' },
+  { key: 'economic',  pos: 'top',    name: 'Economic',            color: '#7AA678', left: 'Collectivism',     right: 'Individualism' },
+  { key: 'national',  pos: 'right',  name: 'National Identity',   color: '#B5AE92', left: 'Internationalism', right: 'Nationalism' },
+  { key: 'authority', pos: 'bottom', name: 'Authority & Freedom', color: '#7E7CA8', left: 'Libertarianism',   right: 'Authoritarianism' },
+  { key: 'social',    pos: 'left',   name: 'Social & Cultural',   color: '#B68A7E', left: 'Progressivism',    right: 'Traditionalism' },
 ];
+// Representative leans (magnitude 0..1, signed toward left(-)/right(+) pole)
+// for real classifier archetypes.
+const archetypes = [
+  { name: 'a Pragmatic Center',      leans: { economic:  0.10, national:  0.06, authority:  0.05, social: -0.08 } },
+  { name: 'a Social Democrat',       leans: { economic: -0.85, national: -0.38, authority:  0.42, social: -0.80 } },
+  { name: 'a Market Conservative',   leans: { economic:  0.85, national:  0.34, authority: -0.42, social:  0.80 } },
+  { name: 'a National Conservative', leans: { economic:  0.66, national:  0.85, authority:  0.80, social:  0.74 } },
+  { name: 'a Civil Libertarian',     leans: { economic:  0.28, national: -0.30, authority: -0.90, social: -0.42 } },
+  { name: 'an Economic Populist',    leans: { economic: -0.85, national:  0.50, authority:  0.40, social:  0.22 } },
+];
+
+const R = 78, C = 100;
+const dir = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
+const point = (pos, lean) => {
+  const [dx, dy] = dir[pos];
+  const m = Math.abs(lean) * R;
+  return [C + dx * m, C + dy * m];
+};
+const leanLabel = (a, lean) => (Math.abs(lean) < 0.2 ? 'Balanced' : lean < 0 ? a.left : a.right);
+const first = archetypes[0];
+const initPts = axes.map((a) => point(a.pos, first.leans[a.key]));
+const initPoly = initPts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
+const axesData = axes.map((a) => ({ key: a.key, pos: a.pos, left: a.left, right: a.right }));
 ---
 
 <section class="section section--ledger" aria-label="Ledger — the quiz">
@@ -21,9 +44,8 @@ const axes = [
       <p class="body">
         33 questions, about 6 minutes. Your answers plot a shape across four axes:
         Economic, National Identity, Authority &amp; Freedom, and Social &amp; Cultural.
-        The reveal draws that shape in one point at a time, then offers a loose
-        archetype like "a Pragmatic Center." It's a read on where you stand, not a
-        verdict on who you are.
+        The reveal draws that shape in, then cycles through the results, from a
+        Pragmatic Center to a National Conservative, a loose archetype for each.
       </p>
       <ul class="chips">
         <li class="chip">33 Questions</li>
@@ -41,29 +63,119 @@ const axes = [
             <p class="quizcard__ghost">&ldquo;Find out where you <em>actually</em> stand.&rdquo;</p>
           </div>
 
-          <div class="compass" aria-hidden="true">
+          <div
+            class="compass"
+            aria-hidden="true"
+            data-archetypes={JSON.stringify(archetypes)}
+            data-axes={JSON.stringify(axesData)}
+          >
             <svg class="compass__svg" viewBox="0 0 200 200">
-              <line class="compass__line compass__line--tr" x1="100" y1="32" x2="168" y2="100" />
-              <line class="compass__line compass__line--rb" x1="168" y1="100" x2="100" y2="168" />
-              <line class="compass__line compass__line--bl" x1="100" y1="168" x2="32" y2="100" />
-              <line class="compass__line compass__line--lt" x1="32" y1="100" x2="100" y2="32" />
+              <circle class="compass__ring" cx="100" cy="100" r="78" />
+              <circle class="compass__ring" cx="100" cy="100" r="52" />
+              <circle class="compass__ring" cx="100" cy="100" r="26" />
+              <line class="compass__spoke" x1="100" y1="100" x2="100" y2="22" />
+              <line class="compass__spoke" x1="100" y1="100" x2="178" y2="100" />
+              <line class="compass__spoke" x1="100" y1="100" x2="100" y2="178" />
+              <line class="compass__spoke" x1="100" y1="100" x2="22" y2="100" />
+              <polygon class="compass__shape" points={initPoly} />
+              {axes.map((a, i) => (
+                <circle class="compass__dot" data-axis={a.key} cx={initPts[i][0].toFixed(1)} cy={initPts[i][1].toFixed(1)} r="5.5" style={`fill:${a.color}`} />
+              ))}
             </svg>
             {axes.map((a) => (
-              <div class={`compass__point compass__point--${a.side}`}>
-                <span class="compass__dot" style={`background:${a.dot}`}></span>
-                <span class="compass__label">{a.name}<em>Moderate</em></span>
-              </div>
+              <span class={`compass__label compass__label--${a.pos}`}>
+                <span class="compass__axis">{a.name}</span>
+                <em class="compass__lean" data-axis={a.key}>{leanLabel(a, first.leans[a.key])}</em>
+              </span>
             ))}
           </div>
 
-          <p class="quizcard__payoff">a Pragmatic Center.</p>
+          <p class="quizcard__payoff" data-role="name">{first.name}.</p>
           <div class="quizcard__progress"><span class="quizcard__progress-fill"></span></div>
         </figure>
-        <p class="caption">The actual copy and 4-axis geometry from ledger.vote/quiz: the opening promise and Step 3 of the reveal ceremony.</p>
+        <p class="caption">The four axes, colors, and archetypes from ledger.vote/quiz: the reveal ceremony's Step 3, running its range of results.</p>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  type Lean = Record<string, number>;
+  type Arch = { name: string; leans: Lean };
+  type Ax = { key: string; pos: 'top' | 'right' | 'bottom' | 'left'; left: string; right: string };
+
+  const R = 78, C = 100;
+  const DIR: Record<string, [number, number]> = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
+
+  document.querySelectorAll<HTMLElement>('.compass').forEach((el) => {
+    const archetypes: Arch[] = JSON.parse(el.dataset.archetypes || '[]');
+    const axes: Ax[] = JSON.parse(el.dataset.axes || '[]');
+    if (!archetypes.length || !axes.length) return;
+
+    const dots = axes.map((a) => el.querySelector<SVGCircleElement>(`.compass__dot[data-axis="${a.key}"]`));
+    const leanEls = axes.map((a) => el.querySelector<HTMLElement>(`.compass__lean[data-axis="${a.key}"]`));
+    const poly = el.querySelector<SVGPolygonElement>('.compass__shape');
+    const nameEl = el.closest('.quizcard')?.querySelector<HTMLElement>('[data-role="name"]');
+
+    const target = (arch: Arch) =>
+      axes.map((a) => {
+        const L = arch.leans[a.key] ?? 0;
+        const m = Math.abs(L) * R;
+        const [dx, dy] = DIR[a.pos];
+        return { x: C + dx * m, y: C + dy * m };
+      });
+    const label = (a: Ax, L: number) => (Math.abs(L) < 0.2 ? 'Balanced' : L < 0 ? a.left : a.right);
+
+    const paint = (pts: { x: number; y: number }[]) => {
+      pts.forEach((p, i) => {
+        dots[i]?.setAttribute('cx', p.x.toFixed(1));
+        dots[i]?.setAttribute('cy', p.y.toFixed(1));
+      });
+      poly?.setAttribute('points', pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+    };
+    const setText = (arch: Arch) => {
+      axes.forEach((a, i) => { if (leanEls[i]) leanEls[i]!.textContent = label(a, arch.leans[a.key] ?? 0); });
+      if (nameEl) nameEl.textContent = arch.name + '.';
+    };
+
+    let cur = target(archetypes[0]);
+    paint(cur);
+    setText(archetypes[0]);
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const morph = (to: { x: number; y: number }[]) => {
+      const from = cur.map((p) => ({ ...p }));
+      const dur = 850;
+      let start: number | null = null;
+      const frame = (t: number) => {
+        if (start === null) start = t;
+        const k = Math.min(1, (t - start) / dur);
+        const e = 1 - Math.pow(1 - k, 3);
+        const pts = from.map((p, i) => ({ x: p.x + (to[i].x - p.x) * e, y: p.y + (to[i].y - p.y) * e }));
+        paint(pts);
+        if (k < 1) requestAnimationFrame(frame);
+        else cur = to;
+      };
+      requestAnimationFrame(frame);
+    };
+
+    let idx = 0;
+    let timer: number | undefined;
+    const next = () => {
+      idx = (idx + 1) % archetypes.length;
+      setText(archetypes[idx]);
+      morph(target(archetypes[idx]));
+    };
+    const start = () => { if (timer === undefined) timer = window.setInterval(next, 2600); };
+    const stop = () => { if (timer !== undefined) { clearInterval(timer); timer = undefined; } };
+
+    new IntersectionObserver(
+      (entries) => entries.forEach((entry) => (entry.isIntersecting ? start() : stop())),
+      { threshold: 0.25 }
+    ).observe(el);
+  });
+</script>
 
 <style>
   .eyebrow { color: var(--accent); }
@@ -118,11 +230,12 @@ const axes = [
     color: rgba(199, 154, 63, 0.65);
   }
 
+  /* --- 4-axis compass (real Ledger axes/colors) --- */
   .compass {
     position: relative;
-    width: min(66%, 172px);
+    width: min(74%, 190px);
     aspect-ratio: 1 / 1;
-    margin: 4px auto 0;
+    margin: 2px auto 0;
   }
   .compass__svg {
     position: absolute;
@@ -131,73 +244,42 @@ const axes = [
     height: 100%;
     overflow: visible;
   }
-  .compass__line {
-    stroke: var(--lg-parch);
-    stroke-opacity: 0.35;
+  .compass__ring { fill: none; stroke: var(--lg-parch); stroke-opacity: 0.09; stroke-width: 1; }
+  .compass__spoke { stroke: var(--lg-parch); stroke-opacity: 0.12; stroke-width: 1; }
+  .compass__shape {
+    fill: rgba(226, 187, 95, 0.10);
+    stroke: var(--lg-brass-br);
+    stroke-opacity: 0.85;
     stroke-width: 1.5;
-    stroke-linecap: round;
-    fill: none;
-    stroke-dasharray: 96;
-    stroke-dashoffset: 96;
-    opacity: 0;
+    stroke-linejoin: round;
   }
-  .compass__line--tr { animation: lineTR 8s var(--ease-reveal) infinite; }
-  .compass__line--rb { animation: lineRB 8s var(--ease-reveal) infinite; }
-  .compass__line--bl { animation: lineBL 8s var(--ease-reveal) infinite; }
-  .compass__line--lt { animation: lineLT 8s var(--ease-reveal) infinite; }
+  .compass__dot { stroke: rgba(2, 34, 30, 0.55); stroke-width: 1.2; }
 
-  .compass__point {
+  .compass__label {
     position: absolute;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    transform: translate(-50%, -50%);
-    opacity: 0;
-  }
-  .compass__point--top { top: 16%; left: 50%; animation: pointTop 8s var(--ease-reveal) infinite; }
-  .compass__point--right {
-    top: 50%; left: 84%;
-    flex-direction: row-reverse;
-    gap: 6px;
-    animation: pointRight 8s var(--ease-reveal) infinite;
-  }
-  .compass__point--bottom {
-    top: 84%; left: 50%;
-    flex-direction: column-reverse;
-    animation: pointBottom 8s var(--ease-reveal) infinite;
-  }
-  .compass__point--left {
-    top: 50%; left: 16%;
-    flex-direction: row;
-    gap: 6px;
-    animation: pointLeft 8s var(--ease-reveal) infinite;
-  }
-  .compass__dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    box-shadow: 0 0 6px currentColor;
-    flex-shrink: 0;
-    animation: dotScale 8s var(--ease-reveal) infinite;
-  }
-  .compass__label {
-    font-family: var(--font-sans);
-    font-size: 9px;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: rgba(239, 229, 207, 0.75);
-    text-align: center;
+    gap: 0;
+    line-height: 1.15;
     white-space: nowrap;
   }
-  .compass__label em {
-    display: block;
+  .compass__label--top    { top: 0; left: 50%; transform: translate(-50%, 0); align-items: center; text-align: center; }
+  .compass__label--bottom { bottom: 0; left: 50%; transform: translate(-50%, 0); align-items: center; text-align: center; }
+  .compass__label--left   { top: 50%; left: 0; transform: translateY(-50%); align-items: flex-start; text-align: left; }
+  .compass__label--right  { top: 50%; right: 0; transform: translateY(-50%); align-items: flex-end; text-align: right; }
+  .compass__axis {
+    font-family: var(--font-sans);
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: rgba(239, 229, 207, 0.78);
+  }
+  .compass__lean {
     font-style: italic;
     font-family: var(--font-display);
     font-size: 10px;
-    text-transform: none;
-    color: rgba(239, 229, 207, 0.5);
-    margin-top: 1px;
+    color: rgba(239, 229, 207, 0.52);
+    transition: color 0.4s ease;
   }
 
   .quizcard__payoff {
@@ -208,9 +290,6 @@ const axes = [
     color: var(--lg-brass-br);
     text-align: center;
     margin: 10px 0 0;
-    opacity: 0;
-    transform: translateY(4px);
-    animation: payoff 8s var(--ease-reveal) infinite;
   }
   .quizcard__progress {
     height: 2px;
@@ -232,82 +311,5 @@ const axes = [
     color: var(--ink-3);
     text-align: center;
     max-width: 26rem;
-  }
-
-  /* Each point/line/label fades in on its own beat, holds, then all release together
-     at 87.5%–93.75% — a synchronized close, not a staggered one. */
-  @keyframes pointTop {
-    0% { opacity: 0; }
-    4% { opacity: 1; }
-    87.5% { opacity: 1; }
-    93.75%, 100% { opacity: 0; }
-  }
-  @keyframes pointRight {
-    0%, 11% { opacity: 0; }
-    15% { opacity: 1; }
-    87.5% { opacity: 1; }
-    93.75%, 100% { opacity: 0; }
-  }
-  @keyframes pointBottom {
-    0%, 22% { opacity: 0; }
-    26% { opacity: 1; }
-    87.5% { opacity: 1; }
-    93.75%, 100% { opacity: 0; }
-  }
-  @keyframes pointLeft {
-    0%, 33% { opacity: 0; }
-    37% { opacity: 1; }
-    87.5% { opacity: 1; }
-    93.75%, 100% { opacity: 0; }
-  }
-  @keyframes dotScale {
-    0% { transform: scale(0.4); }
-    4% { transform: scale(1); }
-    87.5% { transform: scale(1); }
-    93.75%, 100% { transform: scale(0.4); }
-  }
-
-  @keyframes lineTR {
-    0%, 5.5% { stroke-dashoffset: 96; opacity: 0; }
-    9.5% { stroke-dashoffset: 0; opacity: 1; }
-    87.5% { stroke-dashoffset: 0; opacity: 1; }
-    93.75%, 100% { stroke-dashoffset: 96; opacity: 0; }
-  }
-  @keyframes lineRB {
-    0%, 16.5% { stroke-dashoffset: 96; opacity: 0; }
-    20.5% { stroke-dashoffset: 0; opacity: 1; }
-    87.5% { stroke-dashoffset: 0; opacity: 1; }
-    93.75%, 100% { stroke-dashoffset: 96; opacity: 0; }
-  }
-  @keyframes lineBL {
-    0%, 27.5% { stroke-dashoffset: 96; opacity: 0; }
-    31.5% { stroke-dashoffset: 0; opacity: 1; }
-    87.5% { stroke-dashoffset: 0; opacity: 1; }
-    93.75%, 100% { stroke-dashoffset: 96; opacity: 0; }
-  }
-  @keyframes lineLT {
-    0%, 38.5% { stroke-dashoffset: 96; opacity: 0; }
-    42.5% { stroke-dashoffset: 0; opacity: 1; }
-    87.5% { stroke-dashoffset: 0; opacity: 1; }
-    93.75%, 100% { stroke-dashoffset: 96; opacity: 0; }
-  }
-  @keyframes payoff {
-    0%, 58.75% { opacity: 0; transform: translateY(4px); }
-    62.5% { opacity: 1; transform: translateY(0); }
-    87.5% { opacity: 1; transform: translateY(0); }
-    93.75%, 100% { opacity: 0; transform: translateY(4px); }
-  }
-
-  /* The global reduced-motion rule would snap every animation to its 100%-keyframe
-     state (faded out) — the wrong end-state. Override explicitly to the fully-built,
-     fully-revealed compass instead: a true static end-state, nothing hidden. */
-  @media (prefers-reduced-motion: reduce) {
-    .compass__point, .compass__dot, .compass__line, .quizcard__payoff {
-      animation: none;
-    }
-    .compass__point { opacity: 1; }
-    .compass__dot { transform: scale(1); }
-    .compass__line { stroke-dashoffset: 0; opacity: 1; }
-    .quizcard__payoff { opacity: 1; transform: translateY(0); }
   }
 </style>
