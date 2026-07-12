@@ -170,6 +170,11 @@ main { scroll-margin-top: var(--nav-h); }
 .showcase--reverse .showcase__media { order: 1; }
 .showcase--center .showcase__media { justify-content: center; }
 
+/* Opt a section back into vertical centering. Used where the content column
+   is much taller than a short media element, so top-aligning would strand
+   the media high with a large empty bottom (e.g. the Ledger opener). */
+.showcase.showcase--vcenter { align-items: center; }
+
 @media (max-width: 880px) {
   .showcase { grid-template-columns: 1fr; }
   .showcase--reverse .showcase__content,
