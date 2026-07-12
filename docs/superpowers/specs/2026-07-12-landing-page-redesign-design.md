@@ -28,7 +28,10 @@ This replaces the current `index.astro` order (`IntroSpread → ConciergeSpread 
 ## 3. Design tokens
 
 - **Base mode:** dark-first. Page background defaults to the existing dark-shell tokens (`--d-bg`, `--d-panel`, `--d-ink`) everywhere except the color-blocked project chapters. The light-shell tokens (`--l-*`) are no longer used at the page level.
-- **Display type:** headlines move from `--font-display` (Spectral serif) to `--font-sans` (Hanken Grotesk), at a new heavier weight (700) added to the Google Fonts request in `Base.astro` (currently only 400/500/600 are loaded). No portfolio headline uses Spectral going forward.
+- **Display type:** headlines move from `--font-display` (Spectral serif) to `--font-sans` (Hanken Grotesk), at new heavier weights (**700 and 800**) added to the Google Fonts request in `Base.astro` (currently only 400/500/600 are loaded). 800 for the hero and chapter-opener H2s, 700 for smaller headings — enough weight to read as "bold/confident," not the current 200/300 hairline. No portfolio headline uses Spectral going forward.
+- **New chapter ink/surface tokens (required — see §4 rationale):**
+  - Concierge chapter uses existing warm-neutral tokens for surfaces (`--cg-card` `#1a1a1a` for step cards, `--cg-elevated` for the accent step) and ink (`--cg-ink` `#f5f5f5` headings, `--cg-ink-2` `#b8b0a0` body, `--cg-ink-3` muted). Hairline: a new `--cg-hairline: rgba(224,200,130,0.14)` (warm, gold-derived) instead of the cool `--d-hairline`.
+  - Ledger chapter needs new emerald-tuned surfaces since none exist yet: `--lg-panel: #0d201c` (raised emerald), `--lg-hairline: rgba(199,154,63,0.18)` (brass-derived). Ink uses `--lg-parch` `#efe5cf` for headings/body, a dimmed parchment `rgba(239,229,207,0.72)` for secondary text, and `--lg-brass`/`--lg-brass-br` for accents. (`--lg-panel`/`--lg-hairline` are new; the rest already exist.)
   - **Exception:** Spectral stays loaded and in use for two small in-product recreations that already exist — the Ledger identity-card quote (`LedgerSpread.astro` `.idcard__quote`) and the quiz's italic payoff line (`LedgerQuiz.astro` `.quizcard__payoff`) — because these emulate real Ledger product UI, not portfolio chrome. No new use of Spectral is introduced.
 - **Section background variants (new):**
   - `--sec-dark`: portfolio shell (`--d-bg`/`--d-ink`) — used for Nav, Hero, Proof strip, Work-section intro, Photography chapter, About, Contact, Footer.
@@ -40,8 +43,10 @@ This replaces the current `index.astro` order (`IntroSpread → ConciergeSpread 
 
 - `.section` — full-bleed chapter wrapper; modifiers `.section--dark`, `.section--concierge`, `.section--ledger` set background + ink colors for everything inside.
 - `.showcase` — a content/media pair inside a section, two-column on desktop, stacking top-to-bottom on mobile (content first). Modifier `.showcase--reverse` swaps which side content/media sit on, for alternating rhythm down a chapter.
-- `.showcase--center` — variant for sub-sections whose "media" is a single centered device/card (today's `Map`, `Boards`, `Floor`, `Quiz` sub-sections already center their device in a `.col--light.col--center`; this becomes the direct replacement).
-- Existing type-role classes (`.eyebrow`, `.chip`, `.kicker`, device frame classes `.device--phone`/`.device--browser`) carry over unchanged — they're already section-agnostic.
+- `.showcase--center` — variant for sub-sections whose "media" is a single centered device/card (today's `Map`, `Boards`, `Floor`, `Quiz` sub-sections already center their device in a `.col--light.col--center`; this becomes the direct replacement — it centers the media within its own cell, the row is still two-column on desktop).
+- **Card/ink are section-scoped, not global.** The existing `.step`, `.principle`, `.chip`, `.body`, `.headline` styles hard-code shell tokens (`--d-panel`, `--d-soft`, `--d-hairline`). Those must become section-relative so the same card reads correctly on each brand background. Approach: `.section--concierge` and `.section--ledger` each set local CSS custom properties (`--panel`, `--panel-accent`, `--hairline`, `--ink`, `--ink-2`) from the chapter tokens in §3, and the card/text rules reference `var(--panel)` etc. `.section--dark` sets them from the shell tokens (default). This is the mechanism that resolves problem B — do NOT leave cards on `--d-panel` inside a brand section.
+- **Scroll-target offset.** Every section that is a nav anchor (`#work`, `#about`, `#contact`) gets `scroll-margin-top` equal to the nav height, so a fixed nav doesn't cover the section header on jump. Pair with `scroll-behavior: smooth` on `html` (already neutralized under `prefers-reduced-motion` by the existing global reset).
+- Existing type-role classes (`.eyebrow`, `.chip`, `.kicker`, device frame classes `.device--phone`/`.device--browser`) carry over — but `.chip`, `.body`, `.headline` are updated to read the section-scoped `var(--*)` tokens above rather than `--d-*` directly.
 
 ## 5. Nav
 
@@ -67,6 +72,18 @@ Full-height, `--sec-dark` background.
 Thin band directly under the Hero, `--sec-dark` background. Three/four quick credibility items with live links: Concierge & Co (web + iOS), Ledger (ledger.vote), Jon Hoffman Photography — plus a quiet performance/a11y note (e.g. "Built for ~100 Lighthouse"). Styled as a simple text+link row using the existing monospace chip styling, not a logo wall.
 
 ## 8. Work section
+
+### 8.0 Rule: collapsing the two-column spreads into one showcase (resolves the two-headline problem)
+
+The `ConciergeSpread` and `LedgerSpread` openers each currently carry **two** headlines and **two** bodies — one on the old "how it works" (dark) column, one on the old "how it looks" (light) column. Collapsing each into a single `.showcase` follows one rule so no real copy is silently dropped and two H2s never stack in one column:
+
+- **Keep** the "how it works" headline as the showcase's single H2, plus its supporting content (pipeline steps / principles list, chips, proof line) as `.showcase__content`.
+- **Media column** = the old light column's device/card, unchanged.
+- **The old "how it looks" body** (Concierge: *"First impression, dark by default — the gold tie mark…"*; Ledger: *"A 'Town Hall' palette — emerald, antique brass, parchment…"*) is **retained as a caption/description beneath the media** — it literally describes the visual, so it reads naturally there. Merge it with, or place it just above, the existing `.caption` line.
+- **The old "how it looks" H2** (*"Vibe, made tangible."* / *"Neutral, on purpose."*) is **dropped as a headline** to avoid a second competing H2. Its idea survives in the retained media caption. (If a short label is wanted over the media, demote it to a small eyebrow, not an H2.)
+- **Eyebrow suffixes are trimmed.** The paired refrain "— How it works" / "— How it looks" only made sense across the visual split and the teaching IntroSpread, both now removed. Keep the lead-in (`The Intelligence`, `The Principles`) and drop the `— How it works` / `— How it looks` suffix. The `.eyebrow--terracotta` "how it looks" eyebrow on the media side is dropped entirely (it belonged to the light column).
+
+The `Map`, `Boards`, `Floor`, and `Quiz` sub-sections already have only one headline each (single dark column + centered media) — they collapse trivially into `.showcase--center` with no copy decision.
 
 - **Section intro:** short "Work" heading directly after the Proof strip (this is the Nav's `#work` scroll anchor), one line of framing copy, then straight into the Concierge chapter. `--sec-dark` background.
 - **Concierge chapter** (`--sec-concierge` background):
@@ -114,12 +131,13 @@ Minimal, `--sec-dark` (or slightly darker) background: live links to all three p
 **Modified:**
 - `src/layouts/Base.astro` — remove the `.seam` span; wrap `<slot />` with `Nav` above, `Footer` below; add the `wght@700` weight to the Hanken Grotesk font request.
 - `src/pages/index.astro` — new section order per §2.
-- `src/styles/global.css` — retire page-level `.seam`/`.split`/`.col--dark/light`; add `.section`/`.showcase`/`.showcase--reverse`/`.showcase--center` primitives per §4; keep existing type-role and device-frame classes.
+- `src/styles/global.css` — remove `.seam`/`.split`/`.col--dark/light` and the `--seam`/`--seam-glow` tokens; add `.section` (+ `--dark`/`--concierge`/`--ledger` modifiers that set section-scoped `--panel`/`--panel-accent`/`--hairline`/`--ink`/`--ink-2`), `.showcase`/`.showcase--reverse`/`.showcase--center` primitives per §4; add the new `--cg-hairline`, `--lg-panel`, `--lg-hairline` tokens and a `--nav-h` height variable; rewire `.chip`/`.body`/`.headline` to read the section-scoped tokens; keep device-frame classes. `.headline` also switches to `--font-sans` at weight 700/800.
 
 ## 13. Responsive & accessibility notes
 
 - Showcase sub-sections stack content-then-media top-to-bottom on mobile in source order — this is *simpler* than the current build, which needs a special hybrid dark-top/light-bottom hero hack (`BUILD-BRIEF.md` §6) to fake a vertical split under 880px. That hack is removed entirely; ordinary responsive stacking replaces it.
-- Reduced-motion handling already implemented for the Ledger quiz compass animation and the identity-card "welcome" overlay carries over unchanged.
+- Reduced-motion handling already implemented for the Ledger quiz compass animation and the identity-card "welcome" overlay carries over unchanged. `scroll-behavior: smooth` (for nav/hero anchor jumps) must sit where the existing global `prefers-reduced-motion` reset already forces `scroll-behavior: auto !important` — confirm it's covered.
+- Fixed nav + anchor jumps: a `--nav-h` variable defines the nav height; anchor sections carry `scroll-margin-top: var(--nav-h)` so headers aren't hidden under the nav (problem C).
 - New: skip-to-content link (no persistent nav existed before), visible focus states on nav links/CTA, and a contrast check on the new heavier-weight headline type against each chapter's brand background (Concierge gold-on-black and Ledger brass/parchment-on-emerald are already verified combinations from the existing card designs; the check is to confirm they still pass at larger display-type sizes).
 
 ## 14. Explicitly out of scope for this pass
