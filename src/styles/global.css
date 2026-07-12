@@ -4,6 +4,9 @@
    ========================================================================= */
 
 :root {
+  /* Split point between the dark and light columns */
+  --split: 50%;
+
   /* ---- Portfolio shell — DARK column ("how it works") ---- */
   --d-bg:        #0d0f15;
   --d-panel:     #14171f;
@@ -80,6 +83,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
+  overflow-x: hidden;
   font-family: var(--font-sans);
   font-size: 17px;
   line-height: 1.6;
@@ -121,7 +125,7 @@ a { color: inherit; }
 .seam {
   position: fixed;
   top: 0;
-  left: 50%;
+  left: var(--split);
   width: 1px;
   height: 100vh;
   transform: translateX(-0.5px);
@@ -140,7 +144,7 @@ a { color: inherit; }
 .split {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: var(--split) 1fr;
 }
 
 .col {
@@ -176,58 +180,13 @@ a { color: inherit; }
 /* --- Mobile baseline: stack to bands (hybrid hero comes later) --- */
 @media (max-width: 880px) {
   .split { grid-template-columns: 1fr; }
-  .seam,
-  .stage { display: none; }
+  .seam { display: none; }
   .col--light .col__inner {
     margin-left: 0;
     text-align: left;
     align-items: flex-start;
   }
 }
-
-/* ---- Stage spotlight (scroll-driven: a light pool sweeps across the seam,
-   throwing the active side into light and the other into shadow) ---- */
-.stage {
-  position: fixed;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-}
-.stage__shade {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  opacity: 0;
-  transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.stage__shade--left {
-  left: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.1));
-}
-.stage__shade--right {
-  right: 0;
-  background: linear-gradient(270deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.1));
-}
-.stage__glow {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: 80vmin;
-  height: 80vmin;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 238, 205, 0.12),
-    rgba(255, 238, 205, 0) 70%
-  );
-  transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform;
-}
-.stage[data-spot='left'] .stage__shade--right { opacity: 1; }
-.stage[data-spot='left'] .stage__glow { transform: translate(-50%, -50%) translateX(-25vw); }
-.stage[data-spot='right'] .stage__shade--left { opacity: 1; }
-.stage[data-spot='right'] .stage__glow { transform: translate(-50%, -50%) translateX(25vw); }
 
 /* ---- Shared spread content (used across project spreads) ---- */
 .headline {
@@ -272,7 +231,8 @@ a { color: inherit; }
   overflow: hidden;
   background: #14171f;
 }
-.device__screen img {
+.device__screen img,
+.device__screen video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -280,6 +240,34 @@ a { color: inherit; }
   object-fit: cover;
   display: block;
 }
+/* ---- Browser device frame (web screenshots) ---- */
+.device--browser {
+  position: relative;
+  width: 100%;
+  max-width: 32rem;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a0a0a;
+  box-shadow: var(--shadow-card), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.device--browser__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #14171f;
+}
+.device--browser__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+}
+.device--browser .device__screen {
+  border-radius: 0;
+  aspect-ratio: 16 / 9;
+}
+
 .shot-placeholder {
   position: absolute;
   inset: 0;

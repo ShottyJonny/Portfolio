@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Ledger mark">
-  
-  <polygon points="100,35 0,165 100,135" fill="#e2bb5f"></polygon>
-  <polygon points="100,35 200,165 100,135" fill="#efe5cf"></polygon>
+  <!--
+    Geometric joined mark from the welcome-overlay design.
+    Polygon coordinates lifted verbatim from welcome-overlay.tsx's
+    splash animation, with a 35-unit vertical offset so the mark
+    centers in a square viewBox (the polygons natively occupy a
+    200×130 bounding box; centering it in 200×200 keeps the mark
+    visually square inside the wordmark's size-N container).
+  -->
+  <polygon points="100,35 0,165 100,135" fill="#e2bb5f" />
+  <polygon points="100,35 200,165 100,135" fill="#efe5cf" />
 </svg>

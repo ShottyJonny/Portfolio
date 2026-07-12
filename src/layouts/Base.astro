@@ -30,46 +30,9 @@ const {
   </head>
 
   <body>
-    <div class="stage" aria-hidden="true">
-      <div class="stage__shade stage__shade--left"></div>
-      <div class="stage__shade stage__shade--right"></div>
-      <div class="stage__glow"></div>
-    </div>
     <span class="seam" aria-hidden="true"></span>
     <main>
       <slot />
     </main>
-
-    <script>
-      // Scroll-driven spotlight: the section nearest the viewport centre owns
-      // the light; the other side falls into shadow. Smoothness is all CSS.
-      const stage = document.querySelector('.stage');
-      const sections = Array.from(document.querySelectorAll('[data-spotlight]'));
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-      if (stage && sections.length && !reduce.matches) {
-        let raf = 0;
-        const apply = () => {
-          raf = 0;
-          const mid = window.innerHeight / 2;
-          let best = sections[0];
-          let bestD = Infinity;
-          for (const s of sections) {
-            const r = s.getBoundingClientRect();
-            const d = Math.abs(r.top + r.height / 2 - mid);
-            if (d < bestD) {
-              bestD = d;
-              best = s;
-            }
-          }
-          stage.dataset.spot = best.getAttribute('data-spotlight') || 'center';
-        };
-        const onScroll = () => {
-          if (!raf) raf = requestAnimationFrame(apply);
-        };
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
-        apply();
-      }
-    </script>
   </body>
 </html>

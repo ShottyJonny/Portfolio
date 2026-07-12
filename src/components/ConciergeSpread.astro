@@ -10,7 +10,7 @@ const steps = [
 const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Places', 'PostHog'];
 ---
 
-<section class="split" aria-label="Concierge &amp; Co" data-spotlight="left">
+<section class="split" aria-label="Concierge &amp; Co">
   <!-- LEFT — how it works -->
   <div class="col col--dark">
     <div class="col__inner work">
@@ -48,34 +48,29 @@ const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Place
   <!-- RIGHT — how it looks -->
   <div class="col col--light">
     <div class="col__inner present">
+      <img class="brandmark ghost" src="/assets/concierge/tie-mark.svg" alt="" width="46" height="46" aria-hidden="true" />
+      <p class="kicker ghost" aria-hidden="true">01 / Concierge &amp; Co</p>
       <p class="eyebrow eyebrow--terracotta">The Presentation — How it looks</p>
       <h2 class="headline headline--light">Vibe, made tangible.</h2>
       <p class="body body--light">
-        The same intelligence, made effortless to feel and choose — warm imagery,
-        tactile tag pills, a calm reservation flow.
+        First impression, dark by default — the gold tie mark over a hand-drawn
+        street-map texture, the same brand device the whole app runs on.
       </p>
 
-      <figure class="pcard">
-        <div
-          class="pcard__media"
-          style="background-image:url(/assets/photography/among-giants.jpg)"
-        >
-          <span class="pcard__label">The Overlook</span>
-          <span class="pcard__meta">Open · 0.4 mi</span>
+      <div class="device device--phone">
+        <div class="device__screen">
+          <video
+            src="/assets/concierge/screens/welcome-mobile.mp4"
+            poster="/assets/concierge/screens/welcome-mobile.png"
+            aria-label="Concierge & Co welcome screen — gold tie mark over a hand-drawn street-map texture"
+            autoplay
+            muted
+            loop
+            playsinline
+          ></video>
         </div>
-        <div class="pcard__body">
-          <ul class="pcard__tags">
-            <li>rooftop</li>
-            <li>low-key</li>
-            <li>cocktails</li>
-          </ul>
-          <div class="pcard__row">
-            <span class="pcard__rating">★ 4.6 · 612 reviews</span>
-            <span class="pcard__reserve">Reserve</span>
-          </div>
-        </div>
-      </figure>
-      <figcaption class="caption">UI study · swap for a real conciergeapp.vip capture</figcaption>
+      </div>
+      <p class="caption">Live capture · conciergeapp.vip</p>
     </div>
   </div>
 </section>
@@ -86,6 +81,7 @@ const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Place
     height: 46px;
     opacity: 0.95;
   }
+  .ghost { visibility: hidden; }
   .headline {
     font-family: var(--font-display);
     font-weight: 200;
@@ -169,65 +165,7 @@ const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Place
     box-shadow: 0 0 8px var(--d-live);
   }
 
-  /* --- presentation card (real Concierge palette) --- */
-  .pcard {
-    width: 100%;
-    max-width: 22rem;
-    margin: 0.5rem 0 0 auto;
-    background: var(--cg-card);
-    color: var(--cg-ink);
-    border-radius: var(--r-card);
-    overflow: hidden;
-    box-shadow: var(--shadow-card);
-    text-align: left;
-  }
-  .pcard__media {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    background-size: cover;
-    background-position: center;
-  }
-  .pcard__media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 40%, rgba(15, 15, 15, 0.85));
-  }
-  .pcard__label,
-  .pcard__meta {
-    position: absolute;
-    z-index: 1;
-    bottom: 12px;
-    font-family: var(--font-display);
-  }
-  .pcard__label { left: 14px; font-size: 18px; color: #fff; }
-  .pcard__meta {
-    right: 14px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--cg-ink-2);
-  }
-  .pcard__body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-  .pcard__tags { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
-  .pcard__tags li {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    padding: 3px 9px;
-    border-radius: var(--r-pill);
-    background: rgba(224, 200, 130, 0.14);
-    color: var(--cg-gold);
-    border: 1px solid rgba(224, 200, 130, 0.25);
-  }
-  .pcard__row { display: flex; align-items: center; justify-content: space-between; }
-  .pcard__rating { font-size: 12px; color: var(--cg-ink-2); }
-  .pcard__reserve {
-    font-size: 13px;
-    font-weight: 600;
-    color: #2a2204;
-    background: var(--cg-gold);
-    padding: 6px 16px;
-    border-radius: var(--r-pill);
-  }
+  .device--phone { margin: 0.5rem 0 0 auto; }
   .caption {
     font-family: var(--font-mono);
     font-size: 11px;
@@ -236,7 +174,7 @@ const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Place
   }
 
   @media (max-width: 880px) {
-    .body--light, .pcard, .caption { margin-left: 0; margin-right: auto; }
-    .pcard { margin-top: 0.5rem; }
+    .body--light, .device--phone, .caption { margin-left: 0; margin-right: auto; }
+    .device--phone { margin-top: 0.5rem; }
   }
 </style>

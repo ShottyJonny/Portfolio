@@ -1,0 +1,320 @@
+---
+// C3. Ledger — the Quiz. Design-decision showcase: the intro's promise, the ceremony's payoff.
+// Winning design from a 3-approach panel + judge (workflow wf_45b73d18-199) — "the compass as
+// throughline": recreate the reveal ceremony's step 3 (the 4-axis compass animating itself in),
+// with the quiz intro's real quoted line grafted in as quiet chrome, so one card carries both
+// real moments. All copy below is real, pulled from ledger.vote/quiz (intro) and
+// ledger.vote/quiz/results (the "Rewatch ceremony" overlay, step 03/07 "Your Shape").
+const axes = [
+  { side: 'top', name: 'Economic', dot: 'var(--d-live)' },
+  { side: 'right', name: 'National Identity', dot: 'var(--lg-brass-br)' },
+  { side: 'bottom', name: 'Authority & Freedom', dot: '#a78bda' },
+  { side: 'left', name: 'Social & Cultural', dot: '#d98a92' },
+];
+---
+
+<section class="split" aria-label="Ledger — the quiz">
+  <div class="col col--dark">
+    <div class="col__inner">
+      <p class="eyebrow eyebrow--gold">Design decision · The Quiz</p>
+      <h2 class="headline">The compass, earned.</h2>
+      <p class="body">
+        The quiz's intro card makes one promise before asking anything of you —
+        "Find out where you actually stand," 33 questions, ~6 minutes. Answer, and the
+        same four axes return as the payoff: in the reveal ceremony, Economic, National
+        Identity, Authority &amp; Freedom, and Social &amp; Cultural draw themselves in,
+        one point at a time, before the app ever says "a Pragmatic Center." The shape
+        says nothing until it's earned, then says everything.
+      </p>
+      <ul class="chips">
+        <li class="chip">33 Questions</li>
+        <li class="chip">~6 Min</li>
+        <li class="chip">4-Axis Compass</li>
+        <li class="chip">7-Step Ceremony</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col col--light col--center">
+    <div class="quizcard-wrap">
+      <figure class="quizcard">
+        <div class="quizcard__chrome">
+          <p class="quizcard__eyebrow">03 / 07 · Your Shape</p>
+          <p class="quizcard__ghost">&ldquo;Find out where you <em>actually</em> stand.&rdquo;</p>
+        </div>
+
+        <div class="compass" aria-hidden="true">
+          <svg class="compass__svg" viewBox="0 0 200 200">
+            <line class="compass__line compass__line--tr" x1="100" y1="32" x2="168" y2="100" />
+            <line class="compass__line compass__line--rb" x1="168" y1="100" x2="100" y2="168" />
+            <line class="compass__line compass__line--bl" x1="100" y1="168" x2="32" y2="100" />
+            <line class="compass__line compass__line--lt" x1="32" y1="100" x2="100" y2="32" />
+          </svg>
+          {axes.map((a) => (
+            <div class={`compass__point compass__point--${a.side}`}>
+              <span class="compass__dot" style={`background:${a.dot}`}></span>
+              <span class="compass__label">{a.name}<em>Moderate</em></span>
+            </div>
+          ))}
+        </div>
+
+        <p class="quizcard__payoff">a Pragmatic Center.</p>
+        <div class="quizcard__progress"><span class="quizcard__progress-fill"></span></div>
+      </figure>
+      <p class="caption">Real copy, real 4-axis geometry, two real moments — the quiz's opening promise and the reveal ceremony's Step 3 — ledger.vote/quiz</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .headline {
+    font-family: var(--font-display);
+    font-weight: 200;
+    font-size: clamp(30px, 3.4vw, 48px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  .body { max-width: 40ch; color: var(--d-soft); }
+
+  .quizcard-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+  }
+  .quizcard {
+    position: relative;
+    width: min(100%, 22rem);
+    aspect-ratio: 1 / 1;
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    background: var(--lg-emerald);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: 0;
+  }
+  .quizcard__chrome {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .quizcard__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(239, 229, 207, 0.6);
+    margin: 0;
+  }
+  .quizcard__ghost {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    line-height: 1.4;
+    text-align: right;
+    max-width: 13ch;
+    color: rgba(239, 229, 207, 0.38);
+    margin: 0;
+  }
+  .quizcard__ghost em {
+    font-style: normal;
+    color: rgba(199, 154, 63, 0.65);
+  }
+
+  .compass {
+    position: relative;
+    width: min(66%, 172px);
+    aspect-ratio: 1 / 1;
+    margin: 4px auto 0;
+  }
+  .compass__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .compass__line {
+    stroke: var(--lg-parch);
+    stroke-opacity: 0.35;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    fill: none;
+    stroke-dasharray: 96;
+    stroke-dashoffset: 96;
+    opacity: 0;
+  }
+  .compass__line--tr { animation: lineTR 8s var(--ease-reveal) infinite; }
+  .compass__line--rb { animation: lineRB 8s var(--ease-reveal) infinite; }
+  .compass__line--bl { animation: lineBL 8s var(--ease-reveal) infinite; }
+  .compass__line--lt { animation: lineLT 8s var(--ease-reveal) infinite; }
+
+  .compass__point {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+  .compass__point--top { top: 16%; left: 50%; animation: pointTop 8s var(--ease-reveal) infinite; }
+  .compass__point--right {
+    top: 50%; left: 84%;
+    flex-direction: row-reverse;
+    gap: 6px;
+    animation: pointRight 8s var(--ease-reveal) infinite;
+  }
+  .compass__point--bottom {
+    top: 84%; left: 50%;
+    flex-direction: column-reverse;
+    animation: pointBottom 8s var(--ease-reveal) infinite;
+  }
+  .compass__point--left {
+    top: 50%; left: 16%;
+    flex-direction: row;
+    gap: 6px;
+    animation: pointLeft 8s var(--ease-reveal) infinite;
+  }
+  .compass__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 6px currentColor;
+    flex-shrink: 0;
+    animation: dotScale 8s var(--ease-reveal) infinite;
+  }
+  .compass__label {
+    font-family: var(--font-sans);
+    font-size: 9px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: rgba(239, 229, 207, 0.75);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .compass__label em {
+    display: block;
+    font-style: italic;
+    font-family: var(--font-display);
+    font-size: 10px;
+    text-transform: none;
+    color: rgba(239, 229, 207, 0.5);
+    margin-top: 1px;
+  }
+
+  .quizcard__payoff {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(19px, 2vw, 24px);
+    color: var(--lg-brass-br);
+    text-align: center;
+    margin: 10px 0 0;
+    opacity: 0;
+    transform: translateY(4px);
+    animation: payoff 8s var(--ease-reveal) infinite;
+  }
+  .quizcard__progress {
+    height: 2px;
+    width: 100%;
+    background: rgba(239, 229, 207, 0.12);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 14px;
+  }
+  .quizcard__progress-fill {
+    display: block;
+    height: 100%;
+    width: 42.8%;
+    background: var(--lg-brass-br);
+  }
+  .caption {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--l-dim);
+    text-align: center;
+    max-width: 26rem;
+  }
+
+  /* Each point/line/label fades in on its own beat, holds, then all release together
+     at 87.5%–93.75% — a synchronized close, not a staggered one. */
+  @keyframes pointTop {
+    0% { opacity: 0; }
+    4% { opacity: 1; }
+    87.5% { opacity: 1; }
+    93.75%, 100% { opacity: 0; }
+  }
+  @keyframes pointRight {
+    0%, 11% { opacity: 0; }
+    15% { opacity: 1; }
+    87.5% { opacity: 1; }
+    93.75%, 100% { opacity: 0; }
+  }
+  @keyframes pointBottom {
+    0%, 22% { opacity: 0; }
+    26% { opacity: 1; }
+    87.5% { opacity: 1; }
+    93.75%, 100% { opacity: 0; }
+  }
+  @keyframes pointLeft {
+    0%, 33% { opacity: 0; }
+    37% { opacity: 1; }
+    87.5% { opacity: 1; }
+    93.75%, 100% { opacity: 0; }
+  }
+  @keyframes dotScale {
+    0% { transform: scale(0.4); }
+    4% { transform: scale(1); }
+    87.5% { transform: scale(1); }
+    93.75%, 100% { transform: scale(0.4); }
+  }
+
+  @keyframes lineTR {
+    0%, 5.5% { stroke-dashoffset: 96; opacity: 0; }
+    9.5% { stroke-dashoffset: 0; opacity: 1; }
+    87.5% { stroke-dashoffset: 0; opacity: 1; }
+    93.75%, 100% { stroke-dashoffset: 96; opacity: 0; }
+  }
+  @keyframes lineRB {
+    0%, 16.5% { stroke-dashoffset: 96; opacity: 0; }
+    20.5% { stroke-dashoffset: 0; opacity: 1; }
+    87.5% { stroke-dashoffset: 0; opacity: 1; }
+    93.75%, 100% { stroke-dashoffset: 96; opacity: 0; }
+  }
+  @keyframes lineBL {
+    0%, 27.5% { stroke-dashoffset: 96; opacity: 0; }
+    31.5% { stroke-dashoffset: 0; opacity: 1; }
+    87.5% { stroke-dashoffset: 0; opacity: 1; }
+    93.75%, 100% { stroke-dashoffset: 96; opacity: 0; }
+  }
+  @keyframes lineLT {
+    0%, 38.5% { stroke-dashoffset: 96; opacity: 0; }
+    42.5% { stroke-dashoffset: 0; opacity: 1; }
+    87.5% { stroke-dashoffset: 0; opacity: 1; }
+    93.75%, 100% { stroke-dashoffset: 96; opacity: 0; }
+  }
+  @keyframes payoff {
+    0%, 58.75% { opacity: 0; transform: translateY(4px); }
+    62.5% { opacity: 1; transform: translateY(0); }
+    87.5% { opacity: 1; transform: translateY(0); }
+    93.75%, 100% { opacity: 0; transform: translateY(4px); }
+  }
+
+  /* The global reduced-motion rule would snap every animation to its 100%-keyframe
+     state (faded out) — the wrong end-state. Override explicitly to the fully-built,
+     fully-revealed compass instead: a true static end-state, nothing hidden. */
+  @media (prefers-reduced-motion: reduce) {
+    .compass__point, .compass__dot, .compass__line, .quizcard__payoff {
+      animation: none;
+    }
+    .compass__point { opacity: 1; }
+    .compass__dot { transform: scale(1); }
+    .compass__line { stroke-dashoffset: 0; opacity: 1; }
+    .quizcard__payoff { opacity: 1; transform: translateY(0); }
+  }
+</style>
