@@ -1,0 +1,77 @@
+---
+// Hero — full-height opener. Directional copy per redesign spec §6; final
+// wording is an open item (BUILD-BRIEF.md §8), same as the rest of the copy.
+---
+
+<section class="section section--dark hero" aria-label="Introduction">
+  <div class="hero__inner">
+    <p class="eyebrow eyebrow--gold">Designer · Developer</p>
+    <h1 class="hero__title">I design interfaces, then I ship them.</h1>
+    <p class="hero__lede">
+      One person, both halves — the product thinking and the code that makes it real.
+    </p>
+    <a class="hero__cta" href="#work">View my work</a>
+  </div>
+</section>
+
+<style>
+  .hero {
+    min-height: calc(100vh - var(--nav-h));
+    display: flex;
+    align-items: center;
+  }
+
+  .hero__inner {
+    max-width: 78rem;
+    width: 100%;
+    margin: 0 auto;
+    padding: clamp(3rem, 8vw, 6rem) clamp(1.5rem, 5vw, 4rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .hero__title {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: clamp(44px, 8vw, 96px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    max-width: 18ch;
+  }
+
+  .hero__lede {
+    max-width: 46ch;
+    font-size: clamp(16px, 1.6vw, 20px);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .hero__cta {
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: var(--cg-on-accent, #0f0f0f);
+    background: var(--accent);
+    padding: 0.85rem 1.6rem;
+    border-radius: var(--r-pill);
+    transition: transform 0.2s var(--ease-reveal), background 0.2s var(--ease-reveal);
+  }
+  .hero__cta:hover {
+    transform: translateY(-2px);
+  }
+  .hero__cta:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__cta { transition: none; }
+  }
+</style>

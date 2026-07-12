@@ -1,0 +1,116 @@
+---
+// Nav — fixed/sticky shell header. No JS, no hamburger; in-page links simply
+// hide under 880px per BUILD-BRIEF/§5 of the redesign spec.
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#about', label: 'About' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="#main" aria-label="Jon Hoffman — home">
+      <img class="nav__mark" src="/assets/photography/cloudmark-gold.png" alt="" width="28" height="28" />
+      <span class="nav__word">Jon Hoffman</span>
+    </a>
+
+    <nav class="nav__links" aria-label="Primary">
+      {links.map((l) => (
+        <a class="nav__link" href={l.href}>{l.label}</a>
+      ))}
+    </nav>
+
+    <a class="nav__cta" href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: var(--nav-h);
+    background: rgba(13, 15, 21, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--d-hairline);
+  }
+
+  .nav__inner {
+    max-width: 78rem;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 4vw, 2.5rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .nav__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--d-ink);
+    flex-shrink: 0;
+  }
+  .nav__mark { width: 28px; height: 28px; display: block; }
+  .nav__word {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+
+  .nav__links {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.25rem, 2.5vw, 2.25rem);
+    margin: 0 auto;
+  }
+  .nav__link {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--d-soft);
+    padding: 0.4rem 0.1rem;
+    transition: color 0.2s var(--ease-reveal);
+  }
+  .nav__link:hover { color: var(--d-ink); }
+
+  .nav__cta {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: var(--cg-on-accent, #0f0f0f);
+    background: var(--d-accent);
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--r-pill);
+    transition: transform 0.2s var(--ease-reveal), background 0.2s var(--ease-reveal);
+  }
+  .nav__cta:hover {
+    background: #f1c05c;
+    transform: translateY(-1px);
+  }
+
+  .nav__link:focus-visible,
+  .nav__cta:focus-visible,
+  .nav__brand:focus-visible {
+    outline: 2px solid var(--d-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 880px) {
+    .nav__links { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav__cta { transition: none; }
+  }
+</style>

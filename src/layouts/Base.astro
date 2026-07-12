@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title?: string;
@@ -24,15 +26,39 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Spectral:wght@200;300&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Spectral:wght@200;300&display=swap"
       rel="stylesheet"
     />
   </head>
 
   <body>
-    <span class="seam" aria-hidden="true"></span>
-    <main>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
       <slot />
     </main>
+    <Footer />
   </body>
 </html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: -3rem;
+    left: 1rem;
+    z-index: 1000;
+    padding: 0.6rem 1.1rem;
+    background: var(--d-panel);
+    color: var(--d-ink);
+    border: 1px solid var(--d-hairline);
+    border-radius: var(--r-chip);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: top 0.2s var(--ease-reveal);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+</style>

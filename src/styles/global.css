@@ -7,6 +7,9 @@
   /* Split point between the dark and light columns */
   --split: 50%;
 
+  /* ---- Nav / shell layout ---- */
+  --nav-h: 64px;
+
   /* ---- Portfolio shell — DARK column ("how it works") ---- */
   --d-bg:        #0d0f15;
   --d-panel:     #14171f;
@@ -46,13 +49,16 @@
   --cg-foil:        linear-gradient(135deg, #f1d899 0%, #e0c882 60%, #c9a651 100%);
   --cg-bordeaux:    #6b1f2e; /* light-mode accent register */
   --cg-radius:      12px;
+  --cg-hairline:    rgba(224, 200, 130, 0.14);
   /* Ledger — "Town Hall" (dark-first) */
   --lg-emerald:  #02221e;
   --lg-emerald-2:#15392f;
+  --lg-panel:    #0d201c;
   --lg-brass:    #c79a3f;
   --lg-brass-br: #e2bb5f;
   --lg-parch:    #efe5cf;
   --lg-ink-deep: #1d2a23;
+  --lg-hairline: rgba(199, 154, 63, 0.18);
 
   /* ---- Type ---- */
   --font-display: "Spectral", Georgia, "Times New Roman", serif;
@@ -79,7 +85,7 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 
 body {
   margin: 0;
@@ -119,6 +125,82 @@ a { color: inherit; }
   max-width: 34ch;
   font-size: clamp(16px, 1.4vw, 19px);
   line-height: 1.55;
+}
+
+/* ---- Section system (new landing-page shell) ----
+   Each modifier sets section-scoped custom properties that inner content
+   (headline/body/chip/step/principle/etc.) reads via var(--panel), var(--ink),
+   etc. — this is what lets the same card/type-role classes read correctly on
+   the dark shell, the Concierge chapter, and the Ledger chapter. */
+.section {
+  position: relative;
+  scroll-margin-top: var(--nav-h);
+}
+
+.section--dark {
+  --panel: var(--d-panel);
+  --panel-accent: rgba(232, 177, 76, 0.08);
+  --hairline: var(--d-hairline);
+  --ink: var(--d-ink);
+  --ink-2: var(--d-soft);
+  --ink-3: var(--d-dim);
+  --accent: var(--d-accent);
+  background: var(--d-bg);
+  color: var(--ink);
+}
+
+.section--concierge {
+  --panel: var(--cg-card);
+  --panel-accent: rgba(224, 200, 130, 0.10);
+  --hairline: var(--cg-hairline);
+  --ink: var(--cg-ink);
+  --ink-2: var(--cg-ink-2);
+  --ink-3: var(--cg-ink-3);
+  --accent: var(--cg-gold);
+  background: var(--cg-black);
+  color: var(--ink);
+}
+
+.section--ledger {
+  --panel: var(--lg-panel);
+  --panel-accent: rgba(199, 154, 63, 0.10);
+  --hairline: var(--lg-hairline);
+  --ink: var(--lg-parch);
+  --ink-2: rgba(239, 229, 207, 0.72);
+  --ink-3: rgba(239, 229, 207, 0.5);
+  --accent: var(--lg-brass-br);
+  background: var(--lg-emerald);
+  color: var(--ink);
+}
+
+/* ---- Showcase layout primitive (content/media pair inside a section) ---- */
+.showcase {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 8vw, 7rem) clamp(1.5rem, 5vw, 4rem);
+}
+.showcase__content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  align-items: flex-start;
+}
+.showcase__media {
+  display: flex;
+  justify-content: center;
+}
+.showcase--reverse .showcase__content { order: 2; }
+.showcase--reverse .showcase__media { order: 1; }
+.showcase--center .showcase__media { justify-content: center; }
+
+@media (max-width: 880px) {
+  .showcase { grid-template-columns: 1fr; }
+  .showcase--reverse .showcase__content,
+  .showcase--reverse .showcase__media { order: 0; }
 }
 
 /* ---- Split layout (shared across every spread) ---- */
@@ -188,15 +270,23 @@ a { color: inherit; }
   }
 }
 
-/* ---- Shared spread content (used across project spreads) ---- */
+/* ---- Shared spread content (used across project spreads) ----
+   These read the section-scoped tokens set by .section--dark/--concierge/
+   --ledger (via var(--ink) etc.), with a fallback to the dark-shell tokens so
+   they still work when used outside a .section wrapper. NOTE: several
+   existing components (ConciergeSpread, LedgerSpread, ...) still redefine
+   .headline/.body locally in their own <style> blocks — those local
+   redefinitions win via CSS scoping/specificity for now and are left alone
+   here; Wave 2 removes them. */
 .headline {
-  font-family: var(--font-display);
-  font-weight: 200;
-  font-size: clamp(30px, 3.4vw, 48px);
-  line-height: 1.04;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.05;
   letter-spacing: -0.02em;
+  color: var(--ink, var(--d-ink));
 }
-.body { max-width: 40ch; color: var(--d-soft); }
+.body { max-width: 40ch; color: var(--ink-2, var(--d-soft)); }
 .col--light .body,
 .body--light { color: var(--l-soft); }
 
@@ -205,9 +295,9 @@ a { color: inherit; }
   font-family: var(--font-mono);
   font-size: 11px;
   padding: 4px 9px;
-  border: 1px solid var(--d-hairline);
+  border: 1px solid var(--hairline, var(--d-hairline));
   border-radius: var(--r-chip);
-  color: var(--d-soft-2);
+  color: var(--ink-2, var(--d-soft-2));
 }
 
 /* center a column's contents — for showcase beats */

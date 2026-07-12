@@ -1,0 +1,85 @@
+---
+// Footer — minimal, slightly darker than the shell background. Per redesign
+// spec §11. Not a .section (no chapter tokens needed) — uses shell tokens
+// directly since it always sits on the dark shell.
+const links = [
+  { label: 'conciergeapp.vip', href: 'https://conciergeapp.vip' },
+  { label: 'ledger.vote', href: 'https://ledger.vote' },
+  { label: 'jonhoffmanphotography.com', href: 'https://jonhoffmanphotography.com' },
+];
+---
+
+<footer class="footer">
+  <div class="footer__inner">
+    <img class="footer__mark" src="/assets/photography/cloudmark-gold.png" alt="" width="22" height="22" />
+
+    <ul class="footer__links">
+      {links.map((l) => (
+        <li>
+          <a class="footer__link" href={l.href} target="_blank" rel="noopener">{l.label}</a>
+        </li>
+      ))}
+    </ul>
+
+    <p class="footer__copy">&copy; 2026 Jon Hoffman</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: #0a0c11;
+    border-top: 1px solid var(--d-hairline);
+  }
+
+  .footer__inner {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(2rem, 4vw, 2.75rem) clamp(1.5rem, 5vw, 4rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .footer__mark {
+    width: 22px;
+    height: 22px;
+    opacity: 0.85;
+  }
+
+  .footer__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 1.75rem;
+  }
+
+  .footer__link {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: var(--d-soft);
+    transition: color 0.2s var(--ease-reveal);
+  }
+  .footer__link:hover { color: var(--d-ink); }
+  .footer__link:focus-visible {
+    outline: 2px solid var(--d-accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  .footer__copy {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--d-dim);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer__link { transition: none; }
+  }
+</style>

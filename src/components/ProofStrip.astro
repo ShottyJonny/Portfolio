@@ -1,0 +1,92 @@
+---
+// Proof strip — thin credibility band directly under the hero. Live links,
+// not a logo wall. Per redesign spec §7.
+const links = [
+  { label: 'Concierge & Co', href: 'https://conciergeapp.vip' },
+  { label: 'Ledger', href: 'https://ledger.vote' },
+  { label: 'Jon Hoffman Photography', href: 'https://jonhoffmanphotography.com' },
+];
+---
+
+<section class="section section--dark proof" aria-label="Live products">
+  <div class="proof__inner">
+    <ul class="proof__list">
+      {links.map((l) => (
+        <li>
+          <a class="proof__link" href={l.href} target="_blank" rel="noopener">
+            <span class="proof__dot" aria-hidden="true"></span>{l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="proof__note">Built for ~100 Lighthouse</p>
+  </div>
+</section>
+
+<style>
+  .proof {
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .proof__inner {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.5rem, 5vw, 4rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .proof__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem 2rem;
+  }
+
+  .proof__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink-2);
+    transition: color 0.2s var(--ease-reveal);
+  }
+  .proof__link:hover { color: var(--accent); }
+  .proof__link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  .proof__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--d-live);
+    box-shadow: 0 0 6px var(--d-live);
+    flex-shrink: 0;
+  }
+
+  .proof__note {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .proof__link { transition: none; }
+  }
+</style>

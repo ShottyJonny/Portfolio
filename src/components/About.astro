@@ -1,0 +1,36 @@
+---
+// About — short, text-only, centered. Per redesign spec §9.
+---
+
+<section id="about" class="section section--dark about" aria-label="About">
+  <div class="about__inner">
+    <p class="eyebrow eyebrow--gold">About</p>
+    <p class="about__copy">
+      I design and build products end to end — the interface, the data model, and the
+      code that ships it. Concierge &amp; Co, Ledger, and Jon Hoffman Photography are
+      all real, live products I designed and wrote myself, not mockups. I like working
+      close to the seam between product thinking and implementation, where the two
+      constantly correct each other.
+    </p>
+  </div>
+</section>
+
+<style>
+  .about__inner {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: clamp(3rem, 7vw, 6rem) clamp(1.5rem, 5vw, 4rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .about__copy {
+    font-size: clamp(18px, 2.2vw, 24px);
+    line-height: 1.55;
+    color: var(--ink);
+    max-width: 42ch;
+  }
+</style>
