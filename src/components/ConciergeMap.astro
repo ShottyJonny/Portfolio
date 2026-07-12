@@ -2,10 +2,10 @@
 // B2. Concierge — the map. Design-decision showcase: hand-built SVG city maps.
 ---
 
-<section class="split" aria-label="Concierge — the map">
-  <div class="col col--dark">
-    <div class="col__inner">
-      <p class="eyebrow eyebrow--gold">Design decision · The map</p>
+<section class="section section--concierge" aria-label="Concierge — the map">
+  <div class="showcase showcase--center showcase--reverse">
+    <div class="showcase__content">
+      <p class="eyebrow">Design decision · The map</p>
       <h2 class="headline">A map I drew, not embedded.</h2>
       <p class="body">
         Every trip gets a hand-built <strong>SVG</strong> street map of its city — not a
@@ -20,19 +20,23 @@
         <li class="chip">Lightweight</li>
       </ul>
     </div>
-  </div>
 
-  <div class="col col--light col--center">
-    <div class="device device--phone">
-      <div class="device__screen">
-        <span class="shot-placeholder">drop screens/map-chicago-mobile.png</span>
-        <img
-          src="/assets/concierge/screens/map-chicago-mobile.png"
-          alt="A Concierge trip with its hand-drawn SVG city map"
-          loading="lazy"
-          onerror="this.remove()"
-        />
+    <div class="showcase__media">
+      <div class="device device--phone">
+        <div class="device__screen">
+          <span class="shot-placeholder">drop screens/map-chicago-mobile.png</span>
+          <img
+            src="/assets/concierge/screens/map-chicago-mobile.png"
+            alt="A Concierge trip with its hand-drawn SVG city map"
+            loading="lazy"
+            onerror="this.remove()"
+          />
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .eyebrow { color: var(--accent); }
+</style>

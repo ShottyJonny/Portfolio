@@ -13,10 +13,10 @@ const axes = [
 ];
 ---
 
-<section class="split" aria-label="Ledger — the quiz">
-  <div class="col col--dark">
-    <div class="col__inner">
-      <p class="eyebrow eyebrow--gold">Design decision · The Quiz</p>
+<section class="section section--ledger" aria-label="Ledger — the quiz">
+  <div class="showcase showcase--center">
+    <div class="showcase__content">
+      <p class="eyebrow">Design decision · The Quiz</p>
       <h2 class="headline">The compass, earned.</h2>
       <p class="body">
         The quiz's intro card makes one promise before asking anything of you —
@@ -33,48 +33,41 @@ const axes = [
         <li class="chip">7-Step Ceremony</li>
       </ul>
     </div>
-  </div>
 
-  <div class="col col--light col--center">
-    <div class="quizcard-wrap">
-      <figure class="quizcard">
-        <div class="quizcard__chrome">
-          <p class="quizcard__eyebrow">03 / 07 · Your Shape</p>
-          <p class="quizcard__ghost">&ldquo;Find out where you <em>actually</em> stand.&rdquo;</p>
-        </div>
+    <div class="showcase__media">
+      <div class="quizcard-wrap">
+        <figure class="quizcard">
+          <div class="quizcard__chrome">
+            <p class="quizcard__eyebrow">03 / 07 · Your Shape</p>
+            <p class="quizcard__ghost">&ldquo;Find out where you <em>actually</em> stand.&rdquo;</p>
+          </div>
 
-        <div class="compass" aria-hidden="true">
-          <svg class="compass__svg" viewBox="0 0 200 200">
-            <line class="compass__line compass__line--tr" x1="100" y1="32" x2="168" y2="100" />
-            <line class="compass__line compass__line--rb" x1="168" y1="100" x2="100" y2="168" />
-            <line class="compass__line compass__line--bl" x1="100" y1="168" x2="32" y2="100" />
-            <line class="compass__line compass__line--lt" x1="32" y1="100" x2="100" y2="32" />
-          </svg>
-          {axes.map((a) => (
-            <div class={`compass__point compass__point--${a.side}`}>
-              <span class="compass__dot" style={`background:${a.dot}`}></span>
-              <span class="compass__label">{a.name}<em>Moderate</em></span>
-            </div>
-          ))}
-        </div>
+          <div class="compass" aria-hidden="true">
+            <svg class="compass__svg" viewBox="0 0 200 200">
+              <line class="compass__line compass__line--tr" x1="100" y1="32" x2="168" y2="100" />
+              <line class="compass__line compass__line--rb" x1="168" y1="100" x2="100" y2="168" />
+              <line class="compass__line compass__line--bl" x1="100" y1="168" x2="32" y2="100" />
+              <line class="compass__line compass__line--lt" x1="32" y1="100" x2="100" y2="32" />
+            </svg>
+            {axes.map((a) => (
+              <div class={`compass__point compass__point--${a.side}`}>
+                <span class="compass__dot" style={`background:${a.dot}`}></span>
+                <span class="compass__label">{a.name}<em>Moderate</em></span>
+              </div>
+            ))}
+          </div>
 
-        <p class="quizcard__payoff">a Pragmatic Center.</p>
-        <div class="quizcard__progress"><span class="quizcard__progress-fill"></span></div>
-      </figure>
-      <p class="caption">Real copy, real 4-axis geometry, two real moments — the quiz's opening promise and the reveal ceremony's Step 3 — ledger.vote/quiz</p>
+          <p class="quizcard__payoff">a Pragmatic Center.</p>
+          <div class="quizcard__progress"><span class="quizcard__progress-fill"></span></div>
+        </figure>
+        <p class="caption">Real copy, real 4-axis geometry, two real moments — the quiz's opening promise and the reveal ceremony's Step 3 — ledger.vote/quiz</p>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .headline {
-    font-family: var(--font-display);
-    font-weight: 200;
-    font-size: clamp(30px, 3.4vw, 48px);
-    line-height: 1.04;
-    letter-spacing: -0.02em;
-  }
-  .body { max-width: 40ch; color: var(--d-soft); }
+  .eyebrow { color: var(--accent); }
 
   .quizcard-wrap {
     display: flex;
@@ -91,6 +84,7 @@ const axes = [
     box-shadow: var(--shadow-card);
     overflow: hidden;
     background: var(--lg-emerald);
+    border: 1px solid var(--lg-hairline);
     padding: 16px 18px;
     display: flex;
     flex-direction: column;
@@ -236,7 +230,7 @@ const axes = [
   .caption {
     font-family: var(--font-mono);
     font-size: 11px;
-    color: var(--l-dim);
+    color: var(--ink-3);
     text-align: center;
     max-width: 26rem;
   }

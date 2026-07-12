@@ -2,10 +2,10 @@
 // B3. Concierge — boards. Design-decision showcase: saving as curating.
 ---
 
-<section class="split" aria-label="Concierge — boards">
-  <div class="col col--dark">
-    <div class="col__inner">
-      <p class="eyebrow eyebrow--gold">Design decision · Boards</p>
+<section class="section section--concierge" aria-label="Concierge — boards">
+  <div class="showcase showcase--center">
+    <div class="showcase__content">
+      <p class="eyebrow">Design decision · Boards</p>
       <h2 class="headline">Saving as curating.</h2>
       <p class="body">
         Boards turn a saved place into a composition — photo-collage tiles, foil cues
@@ -18,19 +18,23 @@
         <li class="chip">Collaborative</li>
       </ul>
     </div>
-  </div>
 
-  <div class="col col--light col--center">
-    <div class="device device--phone">
-      <div class="device__screen">
-        <span class="shot-placeholder">drop screens/boards-index-mobile.png</span>
-        <img
-          src="/assets/concierge/screens/boards-index-mobile.png"
-          alt="Concierge boards — saving as curating"
-          loading="lazy"
-          onerror="this.remove()"
-        />
+    <div class="showcase__media">
+      <div class="device device--phone">
+        <div class="device__screen">
+          <span class="shot-placeholder">drop screens/boards-index-mobile.png</span>
+          <img
+            src="/assets/concierge/screens/boards-index-mobile.png"
+            alt="Concierge boards — saving as curating"
+            loading="lazy"
+            onerror="this.remove()"
+          />
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .eyebrow { color: var(--accent); }
+</style>

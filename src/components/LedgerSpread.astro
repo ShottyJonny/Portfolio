@@ -13,13 +13,12 @@ const swatches = [
 ];
 ---
 
-<section class="split" aria-label="Ledger">
-  <!-- LEFT — the principles -->
-  <div class="col col--dark">
-    <div class="col__inner work">
+<section class="section section--ledger" aria-label="Ledger">
+  <div class="showcase">
+    <div class="showcase__content">
       <img class="brandmark" src="/assets/ledger/ledger-mark.svg" alt="Ledger" width="40" height="40" />
       <p class="kicker">02 / Ledger</p>
-      <p class="eyebrow eyebrow--gold">The Principles — How it works</p>
+      <p class="eyebrow">The Principles</p>
       <h2 class="headline">Trust is a design decision.</h2>
       <p class="body">
         A nonpartisan voter guide — every candidate, contest, and measure on a federal
@@ -39,49 +38,39 @@ const swatches = [
 
       <p class="proof"><span class="dot" aria-hidden="true"></span>Live on web · ledger.vote — iOS in development</p>
     </div>
-  </div>
 
-  <!-- RIGHT — the identity -->
-  <div class="col col--light">
-    <div class="col__inner present">
-      <img class="brandmark ghost" src="/assets/ledger/ledger-mark.svg" alt="" width="40" height="40" aria-hidden="true" />
-      <p class="kicker ghost" aria-hidden="true">02 / Ledger</p>
-      <p class="eyebrow eyebrow--terracotta">The Identity — How it looks</p>
-      <h2 class="headline headline--light">Neutral, on purpose.</h2>
-      <p class="body body--light">
-        A "Town Hall" palette — emerald, antique brass, parchment. Gold marks the one
-        action that matters; nothing else in the system is allowed to persuade.
-      </p>
+    <div class="showcase__media">
+      <div class="media">
+        <figure class="idcard">
+          <div class="idcard__media" style="background-image:url(/assets/ledger/capitol-blue-hour.jpg)">
+            <img class="idcard__mark" src="/assets/ledger/ledger-mark.svg" alt="" />
+            <p class="idcard__quote">&ldquo;The voter guide, on the record.&rdquo;</p>
 
-      <figure class="idcard">
-        <div class="idcard__media" style="background-image:url(/assets/ledger/capitol-blue-hour.jpg)">
-          <img class="idcard__mark" src="/assets/ledger/ledger-mark.svg" alt="" />
-          <p class="idcard__quote">&ldquo;The voter guide, on the record.&rdquo;</p>
-
-          <div class="welcome" aria-hidden="true">
-            <div class="welcome__panel welcome__panel--left">
-              <svg class="welcome__wing" viewBox="0 0 100 130" preserveAspectRatio="xMaxYMid meet">
-                <polygon points="100,0 0,130 100,100" fill="#e2bb5f" />
-              </svg>
-            </div>
-            <div class="welcome__panel welcome__panel--right">
-              <svg class="welcome__wing welcome__wing--right" viewBox="0 0 100 130" preserveAspectRatio="xMinYMid meet">
-                <polygon points="0,0 100,130 0,100" fill="#efe5cf" />
-              </svg>
-            </div>
-            <div class="welcome__text">
-              <p class="welcome__greeting">Welcome back.</p>
-              <p class="welcome__cycle">2026 federal cycle</p>
+            <div class="welcome" aria-hidden="true">
+              <div class="welcome__panel welcome__panel--left">
+                <svg class="welcome__wing" viewBox="0 0 100 130" preserveAspectRatio="xMaxYMid meet">
+                  <polygon points="100,0 0,130 100,100" fill="#e2bb5f" />
+                </svg>
+              </div>
+              <div class="welcome__panel welcome__panel--right">
+                <svg class="welcome__wing welcome__wing--right" viewBox="0 0 100 130" preserveAspectRatio="xMinYMid meet">
+                  <polygon points="0,0 100,130 0,100" fill="#efe5cf" />
+                </svg>
+              </div>
+              <div class="welcome__text">
+                <p class="welcome__greeting">Welcome back.</p>
+                <p class="welcome__cycle">2026 federal cycle</p>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="idcard__swatches">
-          {swatches.map((s) => (
-            <span class="swatch" style={`background:${s.hex};color:${s.text}`}>{s.name}</span>
-          ))}
-        </div>
-      </figure>
-      <p class="caption">Real palette, real mark, real photo — and Ledger's real login animation, recreated — ledger.vote</p>
+          <div class="idcard__swatches">
+            {swatches.map((s) => (
+              <span class="swatch" style={`background:${s.hex};color:${s.text}`}>{s.name}</span>
+            ))}
+          </div>
+        </figure>
+        <p class="caption">A "Town Hall" palette — emerald, antique brass, parchment. Gold marks the one action that matters; nothing else in the system is allowed to persuade. Real palette, real mark, real photo — and Ledger's real login animation, recreated — ledger.vote</p>
+      </div>
     </div>
   </div>
 </section>
@@ -92,19 +81,7 @@ const swatches = [
     height: 40px;
     opacity: 0.95;
   }
-  .ghost { visibility: hidden; }
-  .headline {
-    font-family: var(--font-display);
-    font-weight: 200;
-    font-size: clamp(30px, 3.4vw, 48px);
-    line-height: 1.04;
-    letter-spacing: -0.02em;
-  }
-  .body {
-    max-width: 40ch;
-    color: var(--d-soft);
-  }
-  .body--light { color: var(--l-soft); margin-left: auto; }
+  .eyebrow { color: var(--accent); }
 
   /* --- principles --- */
   .principles {
@@ -120,16 +97,16 @@ const swatches = [
     display: flex;
     flex-direction: column;
     gap: 3px;
-    background: var(--d-panel);
-    border: 1px solid var(--d-hairline);
+    background: var(--panel);
+    border: 1px solid var(--hairline);
     border-radius: var(--r-step);
     padding: 13px 15px;
   }
-  .principle__title { font-weight: 600; font-size: 14px; color: var(--d-ink); }
+  .principle__title { font-weight: 600; font-size: 14px; color: var(--ink); }
   .principle__detail {
     font-size: 12.5px;
     line-height: 1.5;
-    color: var(--d-soft);
+    color: var(--ink-2);
   }
 
   .proof {
@@ -137,7 +114,7 @@ const swatches = [
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: var(--d-accent);
+    color: var(--accent);
   }
   .dot {
     width: 7px; height: 7px; border-radius: 50%;
@@ -145,11 +122,19 @@ const swatches = [
     box-shadow: 0 0 8px var(--d-live);
   }
 
+  .media {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
   /* --- identity card (real Town Hall palette) --- */
   .idcard {
     width: 100%;
     max-width: 22rem;
-    margin: 0.5rem 0 0 auto;
+    margin: 0;
+    border: 1px solid var(--hairline);
     border-radius: var(--r-card);
     overflow: hidden;
     box-shadow: var(--shadow-card);
@@ -199,8 +184,9 @@ const swatches = [
   .caption {
     font-family: var(--font-mono);
     font-size: 11px;
-    color: var(--l-dim);
-    margin-left: auto;
+    color: var(--ink-3);
+    text-align: center;
+    max-width: 26rem;
   }
 
   /* --- welcome overlay demo (recreated from Ledger's real login animation,
@@ -282,10 +268,5 @@ const swatches = [
 
   @media (prefers-reduced-motion: reduce) {
     .welcome { display: none; }
-  }
-
-  @media (max-width: 880px) {
-    .body--light, .idcard, .caption { margin-left: 0; margin-right: auto; }
-    .idcard { margin-top: 0.5rem; }
   }
 </style>
