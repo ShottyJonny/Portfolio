@@ -25,12 +25,15 @@ const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Place
 
       <ol class="pipeline">
         {steps.map((s) => (
-          <li class:list={['step', { 'step--accent': s.accent }]}>
-            <span class="step__n">{s.n}</span>
-            <span class="step__text">
-              <span class="step__title">{s.title}</span>
-              <span class="step__detail">{s.detail}</span>
-            </span>
+          <li>
+            <details class:list={['step', { 'step--accent': s.accent }]}>
+              <summary class="step__summary">
+                <span class="step__n">{s.n}</span>
+                <span class="step__title">{s.title}</span>
+                <span class="step__chev" aria-hidden="true"></span>
+              </summary>
+              <p class="step__detail">{s.detail}</p>
+            </details>
           </li>
         ))}
       </ol>
@@ -83,17 +86,28 @@ const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Place
     width: 100%;
   }
   .step {
-    display: flex;
-    gap: 14px;
-    align-items: baseline;
     background: var(--panel);
     border: 1px solid var(--hairline);
     border-radius: var(--r-step);
-    padding: 13px 15px;
   }
   .step--accent {
     background: var(--panel-accent);
     border-color: rgba(224, 200, 130, 0.35);
+  }
+  .step__summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .step__summary::-webkit-details-marker { display: none; }
+  .step__summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: var(--r-step);
   }
   .step__n {
     font-family: var(--font-mono);
@@ -101,14 +115,31 @@ const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Place
     color: var(--accent);
     flex-shrink: 0;
   }
-  .step__text { display: flex; flex-direction: column; gap: 3px; }
   .step__title { font-weight: 600; font-size: 14px; color: var(--ink); }
+  .step__chev {
+    margin-left: auto;
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--ink-2);
+    border-bottom: 1.5px solid var(--ink-2);
+    transform: rotate(-45deg);
+    transition: transform 0.2s var(--ease-reveal), border-color 0.2s var(--ease-reveal);
+  }
+  .step[open] .step__chev {
+    transform: rotate(45deg);
+    border-color: var(--accent);
+  }
   .step__detail {
+    margin: 0 15px 13px;
     font-family: var(--font-mono);
     font-size: 11.5px;
-    line-height: 1.45;
+    line-height: 1.5;
     color: var(--ink-2);
   }
+  /* Explicitly collapse when closed — some engines don't hide <details>
+     content once the <summary> is a flex container. */
+  .step:not([open]) .step__detail { display: none; }
 
   .note { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
   .proof {
