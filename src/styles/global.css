@@ -151,7 +151,7 @@ main { scroll-margin-top: var(--nav-h); }
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(2rem, 5vw, 5rem);
-  align-items: center;
+  align-items: start;
   max-width: 78rem;
   margin: 0 auto;
   padding: clamp(3.5rem, 8vw, 7rem) clamp(1.5rem, 5vw, 4rem);
