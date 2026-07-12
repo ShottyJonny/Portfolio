@@ -187,7 +187,6 @@ const axesData = axes.map((a) => ({ key: a.key, pos: a.pos, left: a.left, right:
     };
 
     let idx = 0;
-    let timer: number | undefined;
     const next = () => {
       idx = (idx + 1) % archetypes.length;
       const arch = archetypes[idx];
@@ -200,13 +199,8 @@ const axesData = axes.map((a) => ({ key: a.key, pos: a.pos, left: a.left, right:
         window.setTimeout(() => poly?.classList.remove('is-settling'), 640);
       });
     };
-    const start = () => { if (timer === undefined) timer = window.setInterval(next, 3800); };
-    const stop = () => { if (timer !== undefined) { clearInterval(timer); timer = undefined; } };
-
-    new IntersectionObserver(
-      (entries) => entries.forEach((entry) => (entry.isIntersecting ? start() : stop())),
-      { threshold: 0.25 }
-    ).observe(el);
+    // Driven by the deck's shuffle beat so the shape changes in sync with the questions.
+    (el.closest('.quizcard-wrap') || el).addEventListener('quizadvance', next);
   });
 </script>
 
@@ -234,6 +228,8 @@ const axesData = axes.map((a) => ({ key: a.key, pos: a.pos, left: a.left, right:
     const shuffle = () => {
       if (busy) return;
       busy = true;
+      // announce the beat so the compass morphs in sync with each shuffle
+      (deck.closest('.quizcard-wrap') || deck).dispatchEvent(new CustomEvent('quizadvance'));
       const top = byPos.top, b1 = byPos.back1, b2 = byPos.back2;
       top.classList.add('shuffling');   // top flies out and over the others
       b1.dataset.pos = 'top';           // the stack advances beneath it
@@ -251,7 +247,7 @@ const axesData = axes.map((a) => ({ key: a.key, pos: a.pos, left: a.left, right:
     };
 
     let timer: number | undefined;
-    const start = () => { if (timer === undefined) timer = window.setInterval(shuffle, 2900); };
+    const start = () => { if (timer === undefined) timer = window.setInterval(shuffle, 3400); };
     const stop = () => { if (timer !== undefined) { clearInterval(timer); timer = undefined; } };
     new IntersectionObserver(
       (entries) => entries.forEach((e) => (e.isIntersecting ? start() : stop())),
