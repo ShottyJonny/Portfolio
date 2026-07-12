@@ -3,7 +3,7 @@
 // Content verified against the repo (VERIFIED-CONTENT.md §1).
 const steps = [
   { n: '01', title: 'Pull & tag', detail: 'Google Places + heuristic rules + a Claude Haiku tagger (confidence + evidence)' },
-  { n: '02', title: 'Honest curation', detail: 'Claude names the local canon; tourist traps & famous-but-mediocre culled — with a count-parity guarantee' },
+  { n: '02', title: 'Honest curation', detail: 'Claude names the local canon and culls tourist traps, with a count-parity guarantee' },
   { n: '03', title: 'Bayesian re-rank', detail: 'Weighted rating (volume vs. stars) · trending velocity · For-You boost' },
   { n: '04', title: 'Book & Pro', detail: 'Reservations · Stripe-gated Pro tier', accent: true },
 ];
@@ -15,12 +15,12 @@ const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Place
     <div class="showcase__content">
       <img class="brandmark" src="/assets/concierge/tie-mark.svg" alt="Concierge & Co" width="46" height="46" />
       <p class="kicker">01 / Concierge &amp; Co</p>
-      <p class="eyebrow">The Intelligence</p>
+      <p class="eyebrow">The ranking engine</p>
       <h2 class="headline">Built to ignore the tourist traps.</h2>
       <p class="body">
-        Most discovery apps sort by star rating and hand you the same famous,
-        overpriced, mediocre places. Concierge's engine is built to do the
-        opposite — surface what a discerning local actually sends people to.
+        Most discovery apps sort by star rating, so you get the same famous,
+        overpriced places everyone else does. Concierge ranks for the places a
+        local would send you to instead.
       </p>
 
       <ol class="pipeline">
@@ -39,7 +39,7 @@ const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Place
         {chips.map((c) => <li class="chip">{c}</li>)}
       </ul>
 
-      <p class="note">Reactive-only caching — respects Google's ToS, no eager prefetch.</p>
+      <p class="note">Reactive-only caching. No eager prefetch, to stay within Google's ToS.</p>
       <p class="proof"><span class="dot" aria-hidden="true"></span>Live on web + iOS · App Store</p>
     </div>
 
@@ -58,7 +58,7 @@ const chips = ['Node/Express', 'SQLite', 'Claude Haiku', 'Stripe', 'Google Place
             ></video>
           </div>
         </div>
-        <p class="caption">First impression, dark by default — the gold tie mark over a hand-drawn street-map texture, the same brand device the whole app runs on. Live capture · conciergeapp.vip</p>
+        <p class="caption">The welcome screen: the gold tie mark over a hand-drawn street-map texture. Live capture, conciergeapp.vip.</p>
       </div>
     </div>
   </div>
