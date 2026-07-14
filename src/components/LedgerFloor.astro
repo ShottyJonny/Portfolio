@@ -1,6 +1,6 @@
 ---
 // C2. Ledger — the Floor. Design-decision showcase: one home base for values + ballot + polls.
-// Placeholder — the real Floor UI is still being reworked; swap in a real capture when it's ready.
+// Media: real screen capture from ledger.vote (ledger-capture.mp4), autoplay/muted/loop in a browser frame.
 ---
 
 <section class="section section--ledger" aria-label="Ledger — the floor">
@@ -27,13 +27,14 @@
           <span class="device--browser__dot"></span>
         </div>
         <div class="device__screen">
-          <span class="shot-placeholder">drop screens/floor.png — reworking, hold for real capture</span>
-          <img
-            src="/assets/ledger/screens/floor.png"
-            alt="Ledger's Floor — values lens, ballot, and live polls in one home base"
-            loading="lazy"
-            onerror="this.remove()"
-          />
+          <video
+            src="/assets/ledger/screens/ledger-capture.mp4"
+            autoplay
+            muted
+            loop
+            playsinline
+            aria-label="Ledger — screen capture from ledger.vote"
+          ></video>
         </div>
       </div>
     </div>
