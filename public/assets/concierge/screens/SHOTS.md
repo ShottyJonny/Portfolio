@@ -1,7 +1,12 @@
 # Concierge screenshots — shot list
 
-Drop high-res exports into this folder using these exact filenames so the build picks them up.
-Capture in **dark mode** (the signature look), at **2× / retina**, with real content, nothing hidden.
+Drop high-res exports into this folder using these exact filenames, then run `npm run shots`
+to build the `.webp` the components actually load. Capture in **dark mode** (the signature
+look), at **2× / retina**, with real content, nothing hidden.
+
+The raw `.png`/`.jpg` export is gitignored — commit only the generated `.webp`. Phone-frame
+screens render at 272 CSS px, so `npm run shots` caps them at 816 (3×); a full-size export
+behind that frame is ~30× the bytes for no visible gain.
 
 ## Web (high-res exports — Jon)
 | Filename | Screen | Why it's in |
@@ -23,8 +28,8 @@ Capture in **dark mode** (the signature look), at **2× / retina**, with real co
 ## In use
 | Filename | Screen | Where |
 |---|---|---|
-| `welcome-mobile.png` / `welcome-mobile.mp4` | Welcome/auth screen (gold tie mark over the hand-drawn street-map texture) | Flagship spread, "Vibe, made tangible" — looping video, pulled from a screen recording |
-| `map-chicago-mobile.png` | Native app screenshot — the "Chicago, composed" AI trip-planning screen over the gold street-grid map, 1179×2379 | Map beat, "A map I drew, not embedded" — genuine mobile-app capture (Jon's own screenshot, not a browser session) |
-| `boards-index-mobile.png` | Native app screenshot — a board's Cards view, real photo-collage tiles (TARY, Girl & The Goat, Aba, etc.), 1179×2379 | Boards beat, "Saving as curating" — genuine mobile-app capture |
+| `welcome-mobile.webp` / `welcome-mobile.mp4` | Welcome/auth screen (gold tie mark over the hand-drawn street-map texture) | Flagship spread, "Vibe, made tangible" — looping video, pulled from a screen recording; the `.webp` is its poster frame |
+| `map-chicago-mobile.webp` | Native app screenshot — the "Chicago, composed" AI trip-planning screen over the gold street-grid map, captured at 1179×2379 | Map beat, "A map I drew, not embedded" — genuine mobile-app capture (Jon's own screenshot, not a browser session) |
+| `boards-index-mobile.webp` | Native app screenshot — a board's Cards view, real photo-collage tiles (TARY, Girl & The Goat, Aba, etc.), captured at 1179×2379 | Boards beat, "Saving as curating" — genuine mobile-app capture |
 
 Earlier `map-chicago.png` attempt (a trip-summary page capture, from a browser session) was rejected — it was a route/connection diagram, not a street map. Also tried pulling the map art directly from the web app's city-cover API (`conciergeapp.vip/api/cities/cover?city=...`) — real and dense enough, but Jon's own native-app screenshot (above) is better: same map, plus real app chrome, and it's genuinely mobile-sourced rather than a desktop browser session.

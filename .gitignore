@@ -19,3 +19,10 @@ pnpm-debug.log*
 # macOS / Windows cruft
 .DS_Store
 Thumbs.db
+
+# Raw screenshot exports. Drop them in, run `npm run shots`, commit the .webp
+# it builds — a 4 MB PNG behind a 272px phone frame never needs to ship.
+# Exports committed before the WebP switch are still in git history.
+public/assets/**/screens/*.png
+public/assets/**/screens/*.jpg
+public/assets/**/screens/*.jpeg

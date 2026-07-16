@@ -1,7 +1,12 @@
 # Ledger screenshots — shot list
 
-Drop high-res exports into this folder using these exact filenames so the build picks them up.
-Capture in **dark mode** (the signature look), at **2× / retina**, with real content, nothing hidden.
+Drop high-res exports into this folder using these exact filenames, then run `npm run shots`
+to build the `.webp` the components actually load. Capture in **dark mode** (the signature
+look), at **2× / retina**, with real content, nothing hidden.
+
+The raw `.png`/`.jpg` export is gitignored — commit only the generated `.webp`. Phone-frame
+screens render at 272 CSS px, so `npm run shots` caps them at 816 (3×); a full-size export
+behind that frame is ~30× the bytes for no visible gain.
 
 ## Open
 | Filename | Screen | Why it's in | Status |
