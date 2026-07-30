@@ -26,3 +26,8 @@ Thumbs.db
 public/assets/**/screens/*.png
 public/assets/**/screens/*.jpg
 public/assets/**/screens/*.jpeg
+
+# Claude Code workspace config. launch.json points at machine-local paths and
+# ports, so it is per-checkout rather than shared — matching Concierge, Ledger,
+# and Photography, which all ignore this directory.
+.claude/
