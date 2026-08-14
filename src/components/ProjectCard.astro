@@ -1,0 +1,68 @@
+---
+// Home project card. `tone` selects the tone class from global.css; everything
+// inside reads the scoped --ink/--accent/--hairline that class sets, so this
+// one component serves the emerald Ledger card, the white Photography card,
+// and the muted Ledger-iOS card without branching on colour.
+interface Props {
+  tone: 'concierge' | 'ledger' | 'paper';
+  title: string;
+  body: string;
+  count?: string;
+  note?: string;
+  accentTitle?: boolean;
+  /** Sits the card a step back from its neighbour — the Ledger-iOS card. */
+  recessed?: boolean;
+}
+const { tone, title, body, count, note, accentTitle = false, recessed = false } = Astro.props;
+---
+
+<article class:list={['card', `tone--${tone}`, { 'tone--recessed': recessed }]}>
+  {note && <p class="card__note">{note}</p>}
+  <h3 class:list={['card__title', { 'card__title--accent': accentTitle }]}>{title}</h3>
+  <p class="card__body">{body}</p>
+  {count && <p class="card__count">{count}</p>}
+  <div class="card__foot"><slot /></div>
+</article>
+
+<style>
+  .card {
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+    padding: clamp(1.4rem, 2.6vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-height: 100%;
+  }
+
+  .card__note {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .card__title {
+    font-size: clamp(22px, 2.2vw, 30px);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .card__title--accent { color: var(--accent); }
+
+  .card__body { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+
+  .card__count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .card__foot { margin-top: auto; padding-top: 0.9rem; }
+  .card__foot:empty { display: none; }
+</style>

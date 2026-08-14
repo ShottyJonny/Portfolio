@@ -163,6 +163,9 @@ main { scroll-margin-top: var(--nav-h); }
   color: var(--ink);
 }
 
+/* The Ledger-iOS card sits a step back from the Ledger card beside it. */
+.tone--ledger.tone--recessed { background: var(--lg-panel); }
+
 /* ---- Showcase layout primitive (content/media pair inside a section) ---- */
 .showcase {
   display: grid;

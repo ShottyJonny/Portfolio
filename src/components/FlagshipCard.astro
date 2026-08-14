@@ -1,0 +1,95 @@
+---
+// Home flagship — full-width Concierge card. Harvested from ConciergeSpread's
+// welcome capture + the map capture (spec §8).
+---
+
+<article class="flagship tone--concierge">
+  <div class="flagship__text">
+    <p class="kicker">Concierge &amp; Co</p>
+    <h2 class="flagship__title">Built to ignore the tourist traps.</h2>
+    <p class="flagship__body">
+      Most discovery apps sort by star rating, so you get the same famous,
+      overpriced places everyone else does. Concierge ranks for the places a
+      local would send you to instead.
+    </p>
+    <p class="flagship__role">Design, architecture, and build · web and iOS</p>
+    <a class="flagship__cta" href="/work/trip-composer">Read the composer case study</a>
+  </div>
+
+  <div class="flagship__media" aria-hidden="true">
+    <div class="device device--phone flagship__phone flagship__phone--a">
+      <div class="device__screen">
+        <video
+          src="/assets/concierge/screens/welcome-mobile.mp4"
+          poster="/assets/concierge/screens/welcome-mobile.webp"
+          autoplay muted loop playsinline
+        ></video>
+      </div>
+    </div>
+    <div class="device device--phone flagship__phone flagship__phone--b">
+      <div class="device__screen">
+        <img src="/assets/concierge/screens/map-chicago-mobile.webp" alt="" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .flagship {
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+    padding: clamp(1.6rem, 3.4vw, 3rem);
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+  }
+
+  .flagship__text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.85rem; }
+
+  .flagship__title {
+    font-size: clamp(28px, 3.4vw, 46px);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    color: var(--accent);
+  }
+  .flagship__body { margin: 0; max-width: 42ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+  .flagship__role {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .flagship__cta {
+    margin-top: 0.4rem;
+    display: inline-flex;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    color: var(--cg-on-accent);
+    background: var(--accent);
+    padding: 0.75rem 1.3rem;
+    border-radius: var(--r-card);
+    transition: background 0.2s var(--ease-reveal);
+  }
+  .flagship__cta:hover { background: var(--cg-gold-hover); color: var(--cg-on-accent); }
+  .flagship__cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+  .flagship__media { display: flex; justify-content: center; gap: clamp(0.75rem, 2vw, 1.5rem); }
+  .flagship__phone { width: 170px; }
+  .flagship__phone--a { transform: translateY(10px); }
+  .flagship__phone--b { transform: translateY(-10px); }
+
+  @media (max-width: 880px) {
+    .flagship { grid-template-columns: 1fr; }
+    .flagship__phone { width: 140px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flagship__cta { transition: none; }
+  }
+</style>

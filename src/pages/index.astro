@@ -1,30 +1,109 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import ProofStrip from '../components/ProofStrip.astro';
-import WorkIntro from '../components/WorkIntro.astro';
-import ConciergeSpread from '../components/ConciergeSpread.astro';
-import ConciergeMap from '../components/ConciergeMap.astro';
-import ConciergeBoards from '../components/ConciergeBoards.astro';
-import LedgerSpread from '../components/LedgerSpread.astro';
-import LedgerFloor from '../components/LedgerFloor.astro';
-import LedgerQuiz from '../components/LedgerQuiz.astro';
-import PhotographyShowcase from '../components/PhotographyShowcase.astro';
-import About from '../components/About.astro';
-import Contact from '../components/Contact.astro';
+import FlagshipCard from '../components/FlagshipCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { countFor, titleWord } from '../data/work';
+
+const swatches = [
+  { name: 'Emerald', hex: '#02221e', text: '#efe5cf', outline: true },
+  { name: 'Antique Brass', hex: '#c79a3f', text: '#02221e', outline: false },
+  { name: 'Parchment', hex: '#efe5cf', text: '#02221e', outline: false },
+];
+
+const photos = [
+  { src: '/assets/photography/gold-rust.jpg', alt: 'Gold Rust' },
+  { src: '/assets/photography/urban-sisyphus.jpg', alt: 'Urban Sisyphus' },
+  { src: '/assets/photography/never-sleeps.jpg', alt: 'Never Sleeps' },
+];
 ---
 
 <Base>
   <Hero />
-  <ProofStrip />
-  <WorkIntro />
-  <ConciergeSpread />
-  <ConciergeMap />
-  <ConciergeBoards />
-  <LedgerSpread />
-  <LedgerFloor />
-  <LedgerQuiz />
-  <PhotographyShowcase />
-  <About />
-  <Contact />
+
+  <div class="cards">
+    <FlagshipCard />
+
+    <div class="cards__grid">
+      <ProjectCard
+        tone="ledger"
+        title="Nonpartisan, down to the colour palette."
+        body="Identity and design system for a voter guide that doesn't recommend candidates. Every claim traced to a public record."
+        count={`${titleWord(countFor('Ledger'))} examples in the index`}
+        accentTitle
+      >
+        <ul class="swatches" aria-label="The Town Hall palette">
+          {swatches.map((s) => (
+            <li
+              class:list={['swatch', { 'swatch--outline': s.outline }]}
+              style={`background:${s.hex};color:${s.text}`}
+            >{s.name}</li>
+          ))}
+        </ul>
+      </ProjectCard>
+
+      <ProjectCard
+        tone="paper"
+        title="A print store, built on Stripe."
+        body="Stripe checkout, print licensing, and order delivery on a React and TypeScript front end. Installable as a PWA."
+        count={`${titleWord(countFor('Photography'))} examples in the index`}
+      >
+        <ul class="photos">
+          {photos.map((p) => (
+            <li><img src={p.src} alt={p.alt} loading="lazy" width="120" height="120" /></li>
+          ))}
+        </ul>
+      </ProjectCard>
+
+      <ProjectCard
+        tone="ledger"
+        recessed
+        note="In development"
+        title="Ledger, on iOS."
+        body="The companion app. Unfinished, and that is the point of showing it — this card updates when it ships."
+      >
+        <div class="device device--phone iosframe">
+          <div class="device__screen">
+            <span class="shot-placeholder">drop ios-companion.png, then npm run shots</span>
+            <img src="/assets/ledger/screens/ios-companion.webp" alt="" loading="lazy" onerror="this.remove()" />
+          </div>
+        </div>
+      </ProjectCard>
+    </div>
+  </div>
 </Base>
+
+<style>
+  .cards {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: 0 clamp(1.5rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .cards__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  .swatches { list-style: none; margin: 0; padding: 0; display: flex; }
+  .swatch {
+    flex: 1;
+    padding: 10px 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .swatch--outline { box-shadow: inset 0 0 0 1px var(--lg-hairline); }
+
+  .photos { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+  .photos img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--r-chip); }
+  .photos li { flex: 1; min-width: 0; }
+
+  .iosframe { width: 120px; margin: 0 auto; }
+</style>
