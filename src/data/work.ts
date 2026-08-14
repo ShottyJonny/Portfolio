@@ -1,4 +1,4 @@
-// The sixteen work-index entries — single source of truth (spec §6.3, §6.4).
+﻿// The sixteen work-index entries — single source of truth (spec §6.3, §6.4).
 //
 // Array order IS display order (Concierge 8, Ledger 5, Photography 3). The
 // number shown on screen is derived from array position via displayNumber();
@@ -150,7 +150,7 @@ export const work: WorkEntry[] = [
     tone: LG,
     discipline: 'Design system',
     title: 'The Town Hall palette',
-    did: 'I set Ledger's palette — emerald, antique brass, parchment — and the token set the product still ships.',
+    did: 'I set Ledger’s palette — emerald, antique brass, parchment — and the token set the product still ships.',
     tags: ['Tokens', 'Identity'],
     media: { kind: 'diagram', component: 'TokensDiagram' },
   },
@@ -277,3 +277,6 @@ export function titleWord(n: number): string {
 export function displayNumber(index: number): string {
   return String(index + 1).padStart(2, '0');
 }
+
+
+

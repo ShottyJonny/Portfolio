@@ -287,7 +287,7 @@ Replace `src/styles/global.css:103-147` (the comment block, `.section`, and the 
 
 - [ ] **Step 4: Reparent the Ledger parchment sheet**
 
-In `src/styles/global.css:178-231`, replace every occurrence of the selector prefix `.section--ledger .sheet` with `.tone--ledger .sheet`. Ten selectors, values unchanged. Update the comment's last sentence from "Prefixed with `.section--ledger`" to "Prefixed with `.tone--ledger`", and change the hard-coded `#735619` on line 204 and line 230 to `var(--lg-brass-dk)`.
+In `src/styles/global.css:178-231`, replace every occurrence of the selector prefix `.section--ledger .sheet` with `.tone--ledger .sheet`. Thirteen selectors, values unchanged. Update the comment's last sentence from "Prefixed with `.section--ledger`" to "Prefixed with `.tone--ledger`", and change the hard-coded `#735619` on line 204 and line 230 to `var(--lg-brass-dk)`.
 
 The `font-family` on `.tone--ledger .sheet .headline` stays the hard-coded Georgia stack — swap it to `var(--lg-serif)` so the stack lives in one place:
 
@@ -974,26 +974,26 @@ export function displayNumber(index: number): string {
 
 - [ ] **Step 2: Verify the counts the spec asserts**
 
-`work.ts` is data with no render surface yet, so check it directly:
+`work.ts` is data with no render surface yet, and Node cannot import `.ts` directly here, so assert on the file.
+
+Naive patterns like `grep -c "kind: 'capture'"` match the `WorkMediaSpec` type union as well as the data and come back inflated. Anchor on the data's indentation instead:
 
 ```bash
-npx astro build 2>/dev/null; node --input-type=module -e "const m=await import('./src/data/work.ts');" 2>/dev/null || echo "node cannot import .ts directly — use the grep checks below"
+grep -c "^    n: " src/data/work.ts
+grep -o "project: '[A-Za-z]*'" src/data/work.ts | sort | uniq -c
+grep -oE "^ {6}kind: '[a-z]+'" src/data/work.ts | grep -o "kind: '[a-z]*'" | sort | uniq -c
 ```
 
-Node will not import TypeScript directly here, so assert on the file instead:
+Expected: **16** entries; **8** Concierge / **5** Ledger / **3** Photography; **6** capture / **5** diagram / **2** live / **3** pending — matching spec §6.4's totals exactly. If any number is off, the data is wrong, not the check.
+
+Then confirm the registry keys the later tasks depend on, and the three tones:
 
 ```bash
-grep -c "^  {$" src/data/work.ts
-grep -c "project: 'Concierge'" src/data/work.ts
-grep -c "project: 'Ledger'" src/data/work.ts
-grep -c "project: 'Photography'" src/data/work.ts
-grep -c "kind: 'capture'" src/data/work.ts
-grep -c "kind: 'diagram'" src/data/work.ts
-grep -c "kind: 'live'" src/data/work.ts
-grep -c "kind: 'pending'" src/data/work.ts
+grep -o "component: '[A-Za-z]*'" src/data/work.ts | sort
+grep -oE "^const (CG|LG|PH) = '#[0-9a-f]{6}'" src/data/work.ts
 ```
 
-Expected, in order: **16, 8, 5, 3, 6, 5, 2, 3** — matching spec §6.4's totals line exactly (6 captures, 2 live, 5 diagrams, 3 pending; Concierge 8, Ledger 5, Photography 3). If any number is off, the data is wrong, not the check.
+Expected: exactly the seven names `AnchorDistribution`, `ComposerSpine`, `ContrastAudit`, `LedgerCompass`, `LedgerDeck`, `NeutralityRules`, `TokensDiagram`; and `CG #6b1f2e`, `LG #735619`, `PH #4a4540`. A typo in a component name does not error — it silently falls back to a placeholder in Task 5 — so this check is the only thing standing between a typo and a wrong page.
 
 - [ ] **Step 3: Verify every capture path exists on disk**
 
@@ -1003,7 +1003,19 @@ for f in /assets/concierge/screens/welcome-mobile.webp /assets/concierge/screens
 
 Expected: seven `ok` lines, no `MISS`.
 
-- [ ] **Step 4: Run the standing check**
+- [ ] **Step 4: Typecheck the file directly**
+
+`npm run build` is a **vacuous check here.** Nothing imports `work.ts` until Task 4, so Vite never parses it — a file with a hard syntax error still builds green. Parse it explicitly:
+
+```bash
+npx tsc --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler src/data/work.ts
+```
+
+Expected: **no output** (exit 0). This is the only check in this task that can actually fail.
+
+Watch for straight apostrophes inside single-quoted strings — `'Ledger's palette'` terminates the literal early. Entries 2, 3, and 14 use double-quoted strings for exactly this reason; entry 9 uses a curly `’`. Both are fine; a straight `'` is not.
+
+- [ ] **Step 5: Run the standing check**
 
 ```bash
 npm run build
@@ -1011,7 +1023,7 @@ npm run build
 
 Expected: exits 0. Nothing renders differently yet — this task adds data only.
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add src/data/work.ts && git commit -m "Add the sixteen work entries as the single source of truth"
