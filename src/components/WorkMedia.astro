@@ -4,9 +4,19 @@
 // build time; an unknown name falls through to the hatched placeholder rather
 // than throwing, because a missing diagram must not take the page down.
 import type { WorkEntry } from '../data/work';
+import TokensDiagram from './diagrams/TokensDiagram.astro';
+import ContrastAudit from './diagrams/ContrastAudit.astro';
+import NeutralityRules from './diagrams/NeutralityRules.astro';
+import ComposerSpine from './diagrams/ComposerSpine.astro';
+import AnchorDistribution from './diagrams/AnchorDistribution.astro';
 
 const REGISTRY: Record<string, any> = {
-  // Task 6 adds the five diagrams here; Task 7 adds the two live recreations.
+  TokensDiagram,
+  ContrastAudit,
+  NeutralityRules,
+  ComposerSpine,
+  AnchorDistribution,
+  // Task 7 adds LedgerCompass and LedgerDeck.
 };
 
 interface Props {

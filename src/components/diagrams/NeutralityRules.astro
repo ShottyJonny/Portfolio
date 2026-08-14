@@ -1,0 +1,49 @@
+---
+// Entry 11 — the colour rules that keep the product neutral.
+const rules = [
+  { rule: 'Party colour is never UI chrome', no: 'a blue nav bar', yes: 'a brass primary action' },
+  { rule: 'Colour is never the only signal', no: 'red bar = opposed',  yes: 'bar + label + value' },
+  { rule: 'The action colour is never a persuasion colour', no: 'party tint on a CTA', yes: 'one brass CTA everywhere' },
+];
+---
+
+<div class="nr">
+  <ol class="nr__list">
+    {rules.map((r, i) => (
+      <li class="nr__row">
+        <span class="nr__n">{String(i + 1).padStart(2, '0')}</span>
+        <span class="nr__rule">{r.rule}</span>
+        <span class="nr__pair">
+          <span class="nr__no"><span aria-hidden="true">✕</span> {r.no}</span>
+          <span class="nr__yes"><span aria-hidden="true">✓</span> {r.yes}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .nr { background: var(--lg-emerald); border-radius: var(--r-chip); padding: 0.9rem; }
+  .nr__list { list-style: none; margin: 0; padding: 0; }
+  .nr__row {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 3px 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--lg-hairline);
+  }
+  .nr__row:last-child { border-bottom: 0; }
+  .nr__n { font-family: var(--font-mono); font-size: 10px; color: var(--lg-brass-br); }
+  .nr__rule { font-size: 11.5px; line-height: 1.35; font-weight: 600; color: var(--lg-parch); }
+  .nr__pair {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    line-height: 1.5;
+  }
+  .nr__no  { color: #e08b7e; }
+  .nr__yes { color: rgba(239, 229, 207, 0.62); }
+</style>
