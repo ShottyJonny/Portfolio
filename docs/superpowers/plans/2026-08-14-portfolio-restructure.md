@@ -1574,11 +1574,19 @@ const REGISTRY: Record<string, any> = {
   // Task 6 adds the five diagrams here; Task 7 adds the two live recreations.
 };
 
-interface Props { entry: WorkEntry; }
-const { entry } = Astro.props;
+interface Props {
+  entry: WorkEntry;
+  /** Every entry's media renders twice — once in the grid, once in the preview
+   *  panel. `hidden` stops a video being painted but not from downloading and
+   *  playing, so the preview copy takes the poster still instead. A preview is
+   *  a preview; it does not need to be the moving one. */
+  context?: 'grid' | 'preview';
+}
+const { entry, context = 'grid' } = Astro.props;
 const m = entry.media;
 const Comp = m.kind === 'live' || m.kind === 'diagram' ? REGISTRY[m.component] : null;
 const frame = m.kind === 'capture' ? (m.frame ?? 'plain') : 'plain';
+const asVideo = m.kind === 'capture' && !!m.video && context === 'grid';
 ---
 
 {m.kind === 'capture' && (
@@ -1586,7 +1594,7 @@ const frame = m.kind === 'capture' ? (m.frame ?? 'plain') : 'plain';
     {frame === 'phone' ? (
       <div class="device device--phone">
         <div class="device__screen">
-          {m.video
+          {asVideo
             ? <video src={m.video} poster={m.src} aria-label={m.alt} muted playsinline data-autoplay></video>
             : <img src={m.src} alt={m.alt} loading="lazy" />}
         </div>
@@ -1677,6 +1685,7 @@ const total = work.length;
         {work.map((e, i) => (
           <li
             class="cell"
+            tabindex="0"
             data-entry={e.n}
             data-project={e.project}
             data-discipline={e.discipline}
@@ -1699,6 +1708,7 @@ const total = work.length;
           {work.map((e, i) => (
             <tr
               class="row"
+              tabindex="0"
               data-entry={e.n}
               data-project={e.project}
               data-discipline={e.discipline}
@@ -1718,7 +1728,7 @@ const total = work.length;
     <aside class="work__preview" hidden data-preview aria-hidden="true">
       {work.map((e) => (
         <figure class="pv" data-preview-for={e.n} hidden>
-          <div class="pv__media"><WorkMedia entry={e} /></div>
+          <div class="pv__media"><WorkMedia entry={e} context="preview" /></div>
           <figcaption class="pv__cap">{e.title}</figcaption>
         </figure>
       ))}
@@ -1784,6 +1794,11 @@ const total = work.length;
     });
 
     // Hover AND focus — the preview must be reachable from the keyboard (§10).
+    // The cells and rows carry tabindex="0" for exactly this reason: nothing
+    // inside an entry is naturally focusable, so without it Tab skips every
+    // entry and these focus listeners can only ever fire from a synthetic
+    // event. `hidden` removes filtered-out entries and the inactive layout
+    // from the tab order automatically, so the sequence stays honest.
     items.forEach((el) => {
       const n = Number(el.dataset.entry);
       const on = () => { state.hover = n; applyHover(); };
@@ -1903,6 +1918,11 @@ const total = work.length;
     flex-direction: column;
     gap: 0.55rem;
   }
+  .cell:focus-visible,
+  .row:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
   .cell__media { margin-bottom: 0.3rem; }
   .cell__n {
     margin: 0;
@@ -1987,23 +2007,37 @@ import { work, titleWord } from '../../data/work';
 
 - [ ] **Step 4: Verify all sixteen entries render, and the counts are derived**
 
+**Never use `grep -c` on built output.** Astro minifies the HTML onto very few lines, and `grep -c` counts *matching lines*, not matches — it will report `1` where the truth is `16`. Always `grep -o … | wc -l`.
+
 ```bash
 npm run build
-grep -c 'class="cell"' dist/work/index.html
-grep -c 'class="row"' dist/work/index.html
-grep -o "Sixteen examples, and what I did on each" dist/work/index.html
+grep -o 'class="cell"' dist/work/index.html | wc -l
+grep -o 'class="row"' dist/work/index.html | wc -l
+grep -o "Sixteen examples, and what I did on each" dist/work/index.html | head -1
 ```
 
-Expected: `16`, `16`, and one match for the headline. If the headline reads a digit, `titleWord` is not wired up.
+Expected: `16`, `16`, and the headline. If the headline reads a digit, `titleWord` is not wired up.
 
 - [ ] **Step 5: Verify the no-JS degradation**
 
 ```bash
-grep -o 'data-controls\|data-toggle\|data-preview' dist/work/index.html | sort -u
-grep -c '<li class="cell" data-entry' dist/work/index.html
+grep -o 'data-controls\|data-toggle\|data-preview' dist/work/index.html | sort | uniq -c
 ```
 
-Expected: the three control hooks are present, and all 16 cells render in the static HTML. Then in the browser, disable JavaScript and reload `/work`: the filters, toggle, and preview panel are absent, and the full sixteen-cell grid is readable. That is the intended failure mode.
+Expected: `data-controls` and `data-toggle` twice each (the attribute plus the island's selector is not in HTML — two occurrences means the element and nothing spurious), and `data-preview` seventeen times (the panel plus one `data-preview-for` per entry).
+
+Then confirm the static HTML alone is complete and readable. If the browser offers no JS toggle, parse the raw server response instead — `DOMParser` never executes `<script>`, so it shows exactly what a JS-less visitor gets:
+
+```js
+const html = await (await fetch('/work')).text();
+const doc = new DOMParser().parseFromString(html, 'text/html');
+({ cells: doc.querySelectorAll('.cell').length,
+   controlsHidden: doc.querySelector('[data-controls]').hidden,
+   toggleHidden: doc.querySelector('[data-toggle]').hidden,
+   previewHidden: doc.querySelector('[data-preview]').hidden })
+```
+
+Expected: 16 cells, and all three control hooks `hidden`. That is the intended failure mode — a complete, readable, unfiltered grid with no dead controls.
 
 - [ ] **Step 6: Look at the page and drive the controls**
 
@@ -2015,7 +2049,8 @@ On `/work`, confirm and write down what you saw:
 - Filter `Ledger` → count label reads `5 of 16`; filter `Systems` → `7 of 16` (entries 4, 5, 7, 8, 14, 15, 16); `All` → `16 of 16`.
 - Filtering does **not** renumber: with `Photography` selected the visible numbers are still `14`, `15`, `16`.
 - `B — Index` switches to the ruled table; `A — Grid` switches back; `aria-pressed` follows.
-- Hovering a cell fills the preview panel; **tabbing** through the page also fills it (focusin), per §10.
+- Hovering a cell fills the preview panel. **Press Tab repeatedly and confirm focus actually lands on each entry**, with a visible outline, and that the preview follows. Do not verify this with a dispatched `focusin` event — `dispatchEvent` bypasses the browser's focus rules and will report success even when Tab can never reach the element. Either drive real Tab keypresses, or assert `el.focus(); document.activeElement === el`.
+- Exactly **one** `<video>` element exists on `/work`, in the grid. Check with `document.querySelectorAll('video').length` — the preview copy must be the poster still, or the browser downloads and plays a video nobody can see.
 - Entries 07–13 currently show the registry fallback (`ComposerSpine — not built yet`, etc.). That is expected until Tasks 6 and 7.
 - Below 880px the preview and toggle are gone and the filters wrap.
 
@@ -2399,7 +2434,7 @@ A typo here fails silently into the fallback rather than erroring, so check it d
 
 ```bash
 npm run build
-grep -c "not built yet" dist/work/index.html
+grep -o "not built yet" dist/work/index.html | wc -l
 ```
 
 Expected: **4** — two occurrences each for `LedgerCompass` and `LedgerDeck` (once in the grid, once in the preview panel), and zero for any diagram. If a diagram name appears, the registry key does not match `media.component` in `work.ts`.
@@ -2673,7 +2708,7 @@ const REGISTRY: Record<string, any> = {
 
 ```bash
 npm run build
-grep -c "not built yet" dist/work/index.html
+grep -o "not built yet" dist/work/index.html | wc -l
 grep -rn "quizadvance\|quizcard-wrap" src/components/live/
 ```
 
