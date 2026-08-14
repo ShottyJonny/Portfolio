@@ -9,11 +9,19 @@ const REGISTRY: Record<string, any> = {
   // Task 6 adds the five diagrams here; Task 7 adds the two live recreations.
 };
 
-interface Props { entry: WorkEntry; }
-const { entry } = Astro.props;
+interface Props {
+  entry: WorkEntry;
+  /** Every entry's media renders twice — once in the grid, once in the preview
+   *  panel. `hidden` stops a video being painted but not from downloading and
+   *  playing, so the preview copy takes the poster still instead. A preview is
+   *  a preview; it does not need to be the moving one. */
+  context?: 'grid' | 'preview';
+}
+const { entry, context = 'grid' } = Astro.props;
 const m = entry.media;
 const Comp = m.kind === 'live' || m.kind === 'diagram' ? REGISTRY[m.component] : null;
 const frame = m.kind === 'capture' ? (m.frame ?? 'plain') : 'plain';
+const asVideo = m.kind === 'capture' && !!m.video && context === 'grid';
 ---
 
 {m.kind === 'capture' && (
@@ -21,7 +29,7 @@ const frame = m.kind === 'capture' ? (m.frame ?? 'plain') : 'plain';
     {frame === 'phone' ? (
       <div class="device device--phone">
         <div class="device__screen">
-          {m.video
+          {asVideo
             ? <video src={m.video} poster={m.src} aria-label={m.alt} muted playsinline data-autoplay></video>
             : <img src={m.src} alt={m.alt} loading="lazy" />}
         </div>

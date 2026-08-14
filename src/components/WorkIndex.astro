@@ -30,6 +30,7 @@ const total = work.length;
         {work.map((e, i) => (
           <li
             class="cell"
+            tabindex="0"
             data-entry={e.n}
             data-project={e.project}
             data-discipline={e.discipline}
@@ -52,6 +53,7 @@ const total = work.length;
           {work.map((e, i) => (
             <tr
               class="row"
+              tabindex="0"
               data-entry={e.n}
               data-project={e.project}
               data-discipline={e.discipline}
@@ -71,7 +73,7 @@ const total = work.length;
     <aside class="work__preview" hidden data-preview aria-hidden="true">
       {work.map((e) => (
         <figure class="pv" data-preview-for={e.n} hidden>
-          <div class="pv__media"><WorkMedia entry={e} /></div>
+          <div class="pv__media"><WorkMedia entry={e} context="preview" /></div>
           <figcaption class="pv__cap">{e.title}</figcaption>
         </figure>
       ))}
@@ -137,6 +139,11 @@ const total = work.length;
     });
 
     // Hover AND focus — the preview must be reachable from the keyboard (§10).
+    // The cells and rows carry tabindex="0" for exactly this reason: nothing
+    // inside an entry is naturally focusable, so without it Tab skips every
+    // entry and these focus listeners can only ever fire from a synthetic
+    // event. `hidden` removes filtered-out entries and the inactive layout
+    // from the tab order automatically, so the sequence stays honest.
     items.forEach((el) => {
       const n = Number(el.dataset.entry);
       const on = () => { state.hover = n; applyHover(); };
@@ -256,6 +263,12 @@ const total = work.length;
     flex-direction: column;
     gap: 0.55rem;
   }
+  .cell:focus-visible,
+  .row:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
   .cell__media { margin-bottom: 0.3rem; }
   .cell__n {
     margin: 0;
