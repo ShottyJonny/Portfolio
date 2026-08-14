@@ -1,4 +1,4 @@
-﻿// The sixteen work-index entries — single source of truth (spec §6.3, §6.4).
+// The sixteen work-index entries — single source of truth (spec §6.3, §6.4).
 //
 // Array order IS display order (Concierge 8, Ledger 5, Photography 3). The
 // number shown on screen is derived from array position via displayNumber();
@@ -277,6 +277,3 @@ export function titleWord(n: number): string {
 export function displayNumber(index: number): string {
   return String(index + 1).padStart(2, '0');
 }
-
-
-
