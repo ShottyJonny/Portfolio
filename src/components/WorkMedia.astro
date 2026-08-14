@@ -1,0 +1,73 @@
+---
+// Media resolution for a work entry: capture → live → diagram → pending
+// (spec §6.5). The registry is a static map so Astro can resolve components at
+// build time; an unknown name falls through to the hatched placeholder rather
+// than throwing, because a missing diagram must not take the page down.
+import type { WorkEntry } from '../data/work';
+
+const REGISTRY: Record<string, any> = {
+  // Task 6 adds the five diagrams here; Task 7 adds the two live recreations.
+};
+
+interface Props { entry: WorkEntry; }
+const { entry } = Astro.props;
+const m = entry.media;
+const Comp = m.kind === 'live' || m.kind === 'diagram' ? REGISTRY[m.component] : null;
+const frame = m.kind === 'capture' ? (m.frame ?? 'plain') : 'plain';
+---
+
+{m.kind === 'capture' && (
+  <div class:list={['media', `media--${frame}`]}>
+    {frame === 'phone' ? (
+      <div class="device device--phone">
+        <div class="device__screen">
+          {m.video
+            ? <video src={m.video} poster={m.src} aria-label={m.alt} muted playsinline data-autoplay></video>
+            : <img src={m.src} alt={m.alt} loading="lazy" />}
+        </div>
+      </div>
+    ) : (
+      <img class="media__flat" src={m.src} alt={m.alt} loading="lazy" />
+    )}
+  </div>
+)}
+
+{(m.kind === 'live' || m.kind === 'diagram') && (
+  <div class="media media--component">
+    {Comp ? <Comp /> : (
+      <div class="media__pending">
+        <span class="shot-placeholder">{m.component} — not built yet</span>
+      </div>
+    )}
+  </div>
+)}
+
+{m.kind === 'pending' && (
+  <div class="media media--pending">
+    <div class="media__pending">
+      <span class="shot-placeholder">
+        {m.note}<br />drop {m.file}, then npm run shots
+      </span>
+    </div>
+  </div>
+)}
+
+<style>
+  .media { display: flex; justify-content: center; width: 100%; }
+  .media__flat {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--r-chip);
+  }
+  .media--phone .device--phone { width: min(160px, 60%); }
+  .media--component { display: block; }
+  .media__pending {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-chip);
+    overflow: hidden;
+  }
+</style>
