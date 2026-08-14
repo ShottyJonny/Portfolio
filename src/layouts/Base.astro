@@ -38,6 +38,17 @@ const {
       <slot />
     </main>
     <Footer />
+    <script>
+      // Looping captures are motion, and CSS cannot pause a video. Videos ship
+      // without `autoplay` and are started here only when motion is welcome, so
+      // reduced-motion and no-JS both settle on the poster frame.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => {
+          v.loop = true;
+          v.play().catch(() => {});   // autoplay refusal is not an error worth surfacing
+        });
+      }
+    </script>
   </body>
 </html>
 
