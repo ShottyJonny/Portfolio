@@ -18,7 +18,27 @@ Every task's requirements implicitly include this section.
 
 - **No test suite, no CI in this repo.** There is no test runner and none is being added. "Verified" means: `npm run build` exits 0, the page loads in a browser, and it was looked at. Never claim a check that did not run. Each task below ends with an explicit verification block — run it, paste real output.
 - **Content defaults to visible.** JS may only hide content *after* confirming it is running. Never ship anything stranded at `opacity: 0` or `display: none` that JS is supposed to reveal — unless the same information is already present elsewhere on the page without JS.
-- **`prefers-reduced-motion` gets a full path**, not a partial one. Every animated component in this plan must render a *meaningful static state*, not a frozen first frame.
+- **`prefers-reduced-motion` gets a full path**, not a partial one. Every animated component in this plan must render a *meaningful static state*, not a frozen first frame. **This includes media that plays by itself.** A `<video autoplay loop>` is motion the global reduce block cannot touch — CSS cannot pause a video element. Any looping capture in this plan must therefore ship *without* the `autoplay` attribute and be started by the shared script in `Base.astro` (below), which respects the preference. Its `poster` is the static state.
+
+### The autoplay contract
+
+`Base.astro` carries one small script governing every self-playing video on the site. Videos opt in with `data-autoplay` instead of the `autoplay` attribute:
+
+```astro
+<script>
+  // Looping captures are motion, and CSS cannot pause a video. Videos ship
+  // without `autoplay` and are started here only when motion is welcome, so
+  // reduced-motion and no-JS both settle on the poster frame.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => {
+      v.loop = true;
+      v.play().catch(() => {});   // autoplay refusal is not an error worth surfacing
+    });
+  }
+</script>
+```
+
+Every `<video>` in this plan is written `muted playsinline data-autoplay` with a `poster`, and never `autoplay` or `loop`. The `.catch()` matters: browsers reject `play()` under their own policies, and an unhandled rejection would be noise in a console this plan requires to be clean.
 - **Never ship the prototype runtime.** `.dc.html` files and `support.js` / dc-runtime are visual reference only.
 - **Hand-written CSS only.** No Tailwind, no UI library, no component framework.
 - **Radii:** `--r-card`, `--r-step`, `--r-chip` are all **3px**. `--r-pill` is retired. `--r-track: 10px` exists only for the layout-toggle outer track. The near-square corner is deliberate.
@@ -1295,7 +1315,7 @@ Create `src/components/FlagshipCard.astro`. Two 170px phone frames offset `+10px
         <video
           src="/assets/concierge/screens/welcome-mobile.mp4"
           poster="/assets/concierge/screens/welcome-mobile.webp"
-          autoplay muted loop playsinline
+          muted playsinline data-autoplay
         ></video>
       </div>
     </div>
@@ -1567,7 +1587,7 @@ const frame = m.kind === 'capture' ? (m.frame ?? 'plain') : 'plain';
       <div class="device device--phone">
         <div class="device__screen">
           {m.video
-            ? <video src={m.video} poster={m.src} aria-label={m.alt} autoplay muted loop playsinline></video>
+            ? <video src={m.video} poster={m.src} aria-label={m.alt} muted playsinline data-autoplay></video>
             : <img src={m.src} alt={m.alt} loading="lazy" />}
         </div>
       </div>
