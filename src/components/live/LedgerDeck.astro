@@ -14,8 +14,12 @@ const deckPositions = ['top', 'back1', 'back2'];
 
 <div class="deckwrap">
   <div class="deck" data-questions={JSON.stringify(questions)}>
+    {/* Only the top card is exposed to assistive tech. back1/back2 are offset,
+        rotated copies sitting mostly behind it — visually they read as a stack,
+        but unlabelled they would be announced as three unrelated questions in a
+        row. shuffle() moves this flag with the position. */}
     {deckPositions.map((pos, i) => (
-      <article class="deck-card" data-pos={pos}>
+      <article class="deck-card" data-pos={pos} aria-hidden={pos === 'top' ? undefined : 'true'}>
         <p class="deck-card__tag">{questions[i].tag} · {questions[i].n}</p>
         <p class="deck-card__q">{questions[i].text}</p>
         <div class="deck-card__scale">
@@ -60,6 +64,10 @@ const deckPositions = ['top', 'back1', 'back2'];
       top.classList.add('shuffling');   // top flies out and over the others
       b1.dataset.pos = 'top';           // the stack advances beneath it
       b2.dataset.pos = 'back1';
+      // Hand the announced card over with the position, so AT always sees
+      // exactly one question rather than the whole stack.
+      top.setAttribute('aria-hidden', 'true');
+      b1.removeAttribute('aria-hidden');
       // Complete on a timer (matched to the 820ms keyframe) rather than
       // animationend, so a missed event can never strand `busy` and freeze it.
       window.setTimeout(() => {
