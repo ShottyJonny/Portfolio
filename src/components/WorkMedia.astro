@@ -9,6 +9,8 @@ import ContrastAudit from './diagrams/ContrastAudit.astro';
 import NeutralityRules from './diagrams/NeutralityRules.astro';
 import ComposerSpine from './diagrams/ComposerSpine.astro';
 import AnchorDistribution from './diagrams/AnchorDistribution.astro';
+import LedgerCompass from './live/LedgerCompass.astro';
+import LedgerDeck from './live/LedgerDeck.astro';
 
 const REGISTRY: Record<string, any> = {
   TokensDiagram,
@@ -16,7 +18,8 @@ const REGISTRY: Record<string, any> = {
   NeutralityRules,
   ComposerSpine,
   AnchorDistribution,
-  // Task 7 adds LedgerCompass and LedgerDeck.
+  LedgerCompass,
+  LedgerDeck,
 };
 
 interface Props {
