@@ -62,6 +62,12 @@ Computed with the WCAG 2.x relative-luminance formula. Use these numbers; do not
 | `#c79a3f` (brass) | `#efe5cf` (parchment) | **2.07:1** | **fails** — this is the tone Ledger cut |
 | `#735619` (brass-dark) | `#efe5cf` | **5.46:1** | passes |
 | `#c79a3f` (brass) | `#02221e` (emerald) | **6.50:1** | passes — the same brass, fine on dark |
+| `rgba(239,229,207,.5)` | `#02221e` | **4.28:1** | **fails** — why `.tone--ledger`'s `--ink-3` is `.62` |
+| `rgba(239,229,207,.62)` | `#02221e` | **5.87:1** | passes |
+| `#706860` (`--cg-ink-3`) | `#0f0f0f` / `#1a1a1a` | **3.50:1** / **3.18:1** | **fails** — why `--cg-ink-3-aa` exists |
+| `#8d857a` (`--cg-ink-3-aa`) | `#0f0f0f` / `#1a1a1a` | **5.27:1** / **4.78:1** | passes |
+
+Every one of these is 9–12px mono label text, so the 4.5:1 small-text threshold applies — the 3:1 large-text allowance never does. The dim tier is where this site is most likely to fail its own argument, because "dim" is the whole intent of the role.
 
 ### The standing verification recipe
 
@@ -164,7 +170,12 @@ Replace `src/styles/global.css:6-65` entirely with:
   --cg-elevated:    #242424;
   --cg-ink:         #f5f5f5;
   --cg-ink-2:       #b8b0a0;
-  --cg-ink-3:       #706860;
+  --cg-ink-3:       #706860; /* the product's own dim tier — see --cg-ink-3-aa */
+  /* #706860 is Concierge's real token and stays exact for palette fidelity, but
+     it measures 3.50:1 on --cg-black and 3.18:1 on --cg-card. The portfolio's
+     dim-label role is 11px mono, so the tone class maps --ink-3 to this instead:
+     5.27:1 and 4.78:1. Both clear AA; the tier still reads dimmer than ink-2. */
+  --cg-ink-3-aa:    #8d857a;
   --cg-on-accent:   #0f0f0f; /* text on gold */
   --cg-on-photo:    #f5e9c8; /* warm cream on photo scrims */
   --cg-foil:        linear-gradient(135deg, #f1d899 0%, #e0c882 60%, #c9a651 100%);
@@ -279,7 +290,7 @@ Replace `src/styles/global.css:103-147` (the comment block, `.section`, and the 
   --rule: rgba(224, 200, 130, 0.22);
   --ink: var(--cg-ink);
   --ink-2: var(--cg-ink-2);
-  --ink-3: var(--cg-ink-3);
+  --ink-3: var(--cg-ink-3-aa);
   --accent: var(--cg-gold);
   --link: var(--cg-gold);
   --link-hover: var(--cg-gold-hover);
@@ -295,7 +306,7 @@ Replace `src/styles/global.css:103-147` (the comment block, `.section`, and the 
   --rule: rgba(199, 154, 63, 0.22);
   --ink: var(--lg-parch);
   --ink-2: rgba(239, 229, 207, 0.72);
-  --ink-3: rgba(239, 229, 207, 0.5);
+  --ink-3: rgba(239, 229, 207, 0.62); /* 5.87:1 on emerald. 0.5 measured 4.28:1 */
   --accent: var(--lg-brass-br);
   --link: var(--lg-brass-br);
   --link-hover: var(--lg-parch);

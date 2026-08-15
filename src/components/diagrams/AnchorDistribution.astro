@@ -35,7 +35,7 @@ const pct = (v: number) => `${(v / MAX) * 100}%`;
     font-size: 9.5px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--cg-ink-3);
+    color: var(--cg-ink-3-aa);
   }
   .ad__bar {
     position: relative;
@@ -46,6 +46,9 @@ const pct = (v: number) => `${(v / MAX) * 100}%`;
     margin-bottom: 4px;
   }
   .ad__fill { height: 9px; border-radius: 1px; }
+  /* A data bar, not text: the 3:1 non-text threshold applies and #706860 clears
+     it at 3.18:1. It stays the product's own dim token so the "before" bar reads
+     visibly duller than the gold "after" bar — that contrast is the point. */
   .ad__fill--before { background: var(--cg-ink-3); }
   .ad__fill--after  { background: var(--cg-gold); }
   .ad__val { font-family: var(--font-mono); font-size: 10px; color: var(--cg-ink-2); }
@@ -54,6 +57,6 @@ const pct = (v: number) => `${(v / MAX) * 100}%`;
     font-family: var(--font-mono);
     font-size: 9.5px;
     line-height: 1.5;
-    color: var(--cg-ink-3);
+    color: var(--cg-ink-3-aa);
   }
 </style>

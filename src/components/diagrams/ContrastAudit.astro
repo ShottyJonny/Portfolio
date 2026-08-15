@@ -61,6 +61,8 @@ const tests = [
     font-family: var(--font-mono);
     font-size: 9.5px;
     line-height: 1.5;
-    color: rgba(239, 229, 207, 0.5);
+    /* 5.87:1. At .5 this footnote measured 4.28:1 — the note stating the 4.5:1
+       rule was itself failing it. */
+    color: rgba(239, 229, 207, 0.62);
   }
 </style>
