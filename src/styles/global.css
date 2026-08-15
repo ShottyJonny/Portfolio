@@ -28,7 +28,12 @@
   --cg-elevated:    #242424;
   --cg-ink:         #f5f5f5;
   --cg-ink-2:       #b8b0a0;
-  --cg-ink-3:       #706860;
+  --cg-ink-3:       #706860; /* the product's own dim tier — see --cg-ink-3-aa */
+  /* #706860 is Concierge's real token and stays exact for palette fidelity, but
+     it measures 3.50:1 on --cg-black and 3.18:1 on --cg-card. The portfolio's
+     dim-label role is 11px mono, so the tone class maps --ink-3 to this instead:
+     5.27:1 and 4.78:1. Both clear AA; the tier still reads dimmer than ink-2. */
+  --cg-ink-3-aa:    #8d857a;
   --cg-on-accent:   #0f0f0f; /* text on gold */
   --cg-on-photo:    #f5e9c8; /* warm cream on photo scrims */
   --cg-foil:        linear-gradient(135deg, #f1d899 0%, #e0c882 60%, #c9a651 100%);
@@ -138,7 +143,7 @@ main { scroll-margin-top: var(--nav-h); }
   --rule: rgba(224, 200, 130, 0.22);
   --ink: var(--cg-ink);
   --ink-2: var(--cg-ink-2);
-  --ink-3: var(--cg-ink-3);
+  --ink-3: var(--cg-ink-3-aa);
   --accent: var(--cg-gold);
   --link: var(--cg-gold);
   --link-hover: var(--cg-gold-hover);
@@ -154,7 +159,7 @@ main { scroll-margin-top: var(--nav-h); }
   --rule: rgba(199, 154, 63, 0.22);
   --ink: var(--lg-parch);
   --ink-2: rgba(239, 229, 207, 0.72);
-  --ink-3: rgba(239, 229, 207, 0.5);
+  --ink-3: rgba(239, 229, 207, 0.62); /* 5.87:1 on emerald. 0.5 measured 4.28:1 */
   --accent: var(--lg-brass-br);
   --link: var(--lg-brass-br);
   --link-hover: var(--lg-parch);
