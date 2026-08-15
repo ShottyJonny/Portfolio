@@ -16,7 +16,7 @@ const total = work.length;
   </header>
 
   <div class="work__controls" hidden data-controls>
-    <div class="work__filters">
+    <div class="work__filters" role="group" aria-label="Filter examples">
       {FILTERS.map((f) => (
         <button type="button" class="fl" data-filter={f} aria-pressed={f === 'All' ? 'true' : 'false'}>{f}</button>
       ))}

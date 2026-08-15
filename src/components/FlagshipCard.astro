@@ -1,6 +1,7 @@
 ---
 // Home flagship — full-width Concierge card. Harvested from ConciergeSpread's
 // welcome capture + the map capture (spec §8).
+import { countFor, numberWord } from '../data/work';
 ---
 
 <article class="flagship tone--concierge">
@@ -13,7 +14,9 @@
       local would send you to instead.
     </p>
     <p class="flagship__role">Design, architecture, and build · web and iOS</p>
-    <a class="flagship__cta" href="/work/trip-composer">Read the composer case study</a>
+    {/* Points at /work until the case study exists. Restore
+        href="/work/trip-composer" and the original label when it does. */}
+    <a class="flagship__cta" href="/work">See the {numberWord(countFor('Concierge'))} Concierge examples</a>
   </div>
 
   <div class="flagship__media" aria-hidden="true">

@@ -79,6 +79,14 @@
 *::before,
 *::after { box-sizing: border-box; }
 
+/* The UA's own `[hidden] { display: none }` sits at user-agent origin, so ANY
+   author `display` declaration silently beats it. `.grid` is display:grid and
+   `.cell` is display:flex, which made the work index's `hidden` attribute inert
+   — the filter changed only its count label while all sixteen cards stayed on
+   screen, and the layout toggle stacked both layouts at once. This rule is what
+   makes `hidden` mean hidden. */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 
 body {

@@ -2,10 +2,12 @@
 // Nav — light shell, real routes. aria-current replaces the prototype's
 // active-tab background state (spec §3). No hamburger; links collapse under
 // 880px, where the brand and the mailto still reach everything.
+// The Case study entry — { href: '/work/trip-composer', label: 'Case study' } —
+// is held back until that route exists. Restore this line when it does; it is
+// the only nav change the case study needs.
 const links = [
   { href: '/', label: 'Home' },
   { href: '/work', label: 'Work' },
-  { href: '/work/trip-composer', label: 'Case study' },
 ];
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href);
