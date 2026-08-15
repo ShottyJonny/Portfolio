@@ -33,3 +33,17 @@ behind that frame is ~30× the bytes for no visible gain.
 | `boards-index-mobile.webp` | Native app screenshot — a board's Cards view, real photo-collage tiles (TARY, Girl & The Goat, Aba, etc.), captured at 1179×2379 | Boards beat, "Saving as curating" — genuine mobile-app capture |
 
 Earlier `map-chicago.png` attempt (a trip-summary page capture, from a browser session) was rejected — it was a route/connection diagram, not a street map. Also tried pulling the map art directly from the web app's city-cover API (`conciergeapp.vip/api/cities/cover?city=...`) — real and dense enough, but Jon's own native-app screenshot (above) is better: same map, plus real app chrome, and it's genuinely mobile-sourced rather than a desktop browser session.
+
+## Work index + case study queue (spec §9)
+
+All six render as styled hatched placeholders until captured — the site is
+complete and shippable without them.
+
+| Filename | Screen | Feeds |
+|---|---|---|
+| `vibe-tagger.png` | tag chips + evidence popover | Work index, entry 04 |
+| `curation-diff.png` | before/after ranked list | Work index, entry 05 |
+| `trip-itinerary.png` | Calm / Balanced / Full pacing (already listed above) | Work index, entry 06 |
+| `composer-ceremony-cover.png` | cover beat, city line-art behind the title | Case study, figure 1 |
+| `composer-day-spread.png` | day spread, rotating venue hero | Case study, figure 2 |
+| `composer-closing-route.png` | closing beat, route drawing in | Case study, figure 3 |
