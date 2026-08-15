@@ -158,7 +158,9 @@ const deckPositions = ['top', 'back1', 'back2'];
     font-size: 8.5px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: rgba(239, 229, 207, 0.4);
+    /* 4.90:1 on the card's --lg-emerald-2 ground. At .4 it measured 2.92:1 —
+       the worst on the page, and these are the scale's only two labels. */
+    color: rgba(239, 229, 207, 0.62);
   }
   @media (prefers-reduced-motion: reduce) {
     .deck-card, .deck-card.shuffling { animation: none !important; transition: none !important; }

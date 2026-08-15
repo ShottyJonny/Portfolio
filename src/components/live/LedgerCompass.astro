@@ -203,12 +203,14 @@ const axesData = axes.map((a) => ({ key: a.key, pos: a.pos, left: a.left, right:
     line-height: 1.4;
     text-align: right;
     max-width: 13ch;
-    color: rgba(239, 229, 207, 0.38);
+    /* Lifted from .38 (3.02:1) — this is real text, however ghostly the intent.
+       .55 measures 4.90:1 on emerald and still reads as a background flourish. */
+    color: rgba(239, 229, 207, 0.55);
     margin: 0;
   }
   .quizcard__ghost em {
     font-style: normal;
-    color: rgba(199, 154, 63, 0.65);
+    color: rgba(199, 154, 63, 0.85); /* 5.02:1. At .65 it measured 3.45:1 */
   }
 
   /* --- 4-axis compass (real Ledger axes/colors) --- */
