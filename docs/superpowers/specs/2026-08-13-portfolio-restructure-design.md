@@ -187,9 +187,30 @@ Then alternating light / dark bands:
 
 `CaseMasthead`, `CaseMeta`, `CaseSection` (takes a `tone` of light/dark), `Figure` (media + label + caption), `RuleTable`, `ScoreTable`, `WatchList`. All are driven from `src/data/cases.ts` so a second case study needs no new components.
 
-### 7.2 Case-study figures — all three pending
+### 7.2 Case-study figures — live recreations
 
-`composer-ceremony-cover.png`, `composer-day-spread.png`, `composer-closing-route.png`. These are live features on web and iOS, so a **real capture is the right evidence** and a recreation would be the wrong call here — unlike entries 12 and 13, where the recreation is itself the artefact being shown. They ship as hatched placeholders with the prototype's captions until captured.
+**Amended 2026-08-20. This section previously called for captures; it now calls for recreations.** The original reasoning was that the ceremony is a shipping feature on web and iOS, so a photograph of the real thing is the honest evidence — unlike entries 12 and 13, where the recreation *is* the artefact.
+
+Two things overturned it:
+
+1. **The captures were not available.** The ceremony's day spread is built on `RotatingHero`, which renders the day's venue photographs. No venue on the live Chicago trip (`/trips/158`) carries a photo, so the app renders its no-photo fallback and a capture would be empty frames. The same data feeds the itinerary screen, which is why entry 06's capture is blocked for the same reason.
+2. **Interactivity is the better evidence.** On a site whose claim is that its author ships working software, a beat that draws itself in argues that case more directly than a still of one that did.
+
+The three figures are therefore `ComposerCover`, `ComposerDaySpread` and `ComposerClosing` in `src/components/live/`, recreated from the Concierge repo's own `CeremonyCover.jsx`, `CeremonyDaySpread.jsx`, `RotatingHero.jsx`, `CeremonyClosing.jsx` and `CeremonyRoute.jsx`, driven by `src/data/ceremony.ts` — the live Chicago trip's real labels, notes, venues and times.
+
+`src/data/ceremony.ts` also ports the product's Web Mercator projection (`geoProject.js`) and its orthogonal path builder (`orthogonalRoute.js`), so the closing route's geometry is the product's own arithmetic rather than a drawing of it.
+
+**What is substituted, and why.** Three things could not be recreated from real material, and each is documented at its call site:
+
+| Substitution | Reason |
+|---|---|
+| The cover's city plate is a drawn Chicago grid | The real plate comes from the product's `/api/cities/cover` endpoint. A portfolio must not depend on a live API at build time. |
+| The day-spread hero rotates typographic plates, not photographs | No venue on the trip has a photo (see above). Three venue photographs would make it the real thing. |
+| No drop-cap lede on the day spread | The lede is `day.narrative`, empty on all four days — the real spread would not render it either. |
+
+Stop coordinates are published landmark positions, not the app's stored `lat`/`lng`, which is not readable from outside the app. The route's *shape* — Mercator-projected stops joined by horizontal-then-vertical hops — is the mechanism being shown, and it survives that drift.
+
+**Deliberate departures from the product's own values**, both because a figure is roughly a quarter of a phone's width: the route strokes at 9 rather than 2.5 (2.5 renders sub-pixel at figure scale), and frames at `zoom: 1.06` rather than `1.3` (at 1.3 the northern Lincoln Park leg leaves the panel entirely).
 
 ## 8. Component inventory
 
@@ -215,20 +236,17 @@ Then alternating light / dark bands:
 
 ## 9. Shot queue
 
-Six capturable screens, to be appended to the existing `SHOTS.md` manifests:
+**Amended 2026-08-20:** the three `composer-*` case-study shots are struck — those figures are live recreations now (§7.2). Three capturable screens, to be appended to the existing `SHOTS.md` manifests:
 
 | File | Screen | Manifest |
 |---|---|---|
 | `vibe-tagger.png` | tag chips + evidence popover | Concierge |
 | `curation-diff.png` | before/after ranked list | Concierge |
 | `trip-itinerary.png` | Calm / Balanced / Full pacing | Concierge — *already listed as "Jon provides"* |
-| `composer-ceremony-cover.png` | cover beat, city line-art behind title | Concierge |
-| `composer-day-spread.png` | day spread, rotating venue hero | Concierge |
-| `composer-closing-route.png` | closing beat, route drawing in | Concierge |
 
 Plus `ios-companion.png`, which stays a placeholder by design until the Ledger iOS app exists.
 
-All six go through the existing `npm run shots` pipeline. The site is complete and shippable without them — each renders as a styled placeholder.
+All three go through the existing `npm run shots` pipeline. The site is complete and shippable without them — each renders as a styled placeholder.
 
 ## 10. Accessibility
 

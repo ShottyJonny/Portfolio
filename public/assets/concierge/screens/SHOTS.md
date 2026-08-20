@@ -14,7 +14,7 @@ behind that frame is ~30× the bytes for no visible gain.
 | `map-chicago.png`      | `/trips` → the **Chicago trip card** (gold SVG street map, "Day 3 of 3" foil pill) | Hero of the **map** beat — the custom vector map decision |
 | `boards-index.png`     | `/boards` → the **boards grid** (collage tiles, "✦ Ready to compose →", HALF MOON foil card) | Hero of the **boards** beat — saving-as-curating |
 | `board-detail.png`     | Open a board → **Cards** view (venue photo collage, Gallery/List/Cards tabs, Share) | Supporting — a board up close |
-| `trip-itinerary.png`   | `/trips/135` → the **itinerary** (Calm/Balanced/Full pace, "Up next · in 23 min" countdown, per-day narrative) | Supporting — the concierge-voice planning |
+| `trip-itinerary.png`   | `/trips/158` → the **itinerary** (Calm/Balanced/Full pace, "Up next · in 23 min" countdown, per-day narrative) | Supporting — the concierge-voice planning |
 
 ## Mobile (Jon provides)
 | Filename | Screen |
@@ -34,9 +34,21 @@ behind that frame is ~30× the bytes for no visible gain.
 
 Earlier `map-chicago.png` attempt (a trip-summary page capture, from a browser session) was rejected — it was a route/connection diagram, not a street map. Also tried pulling the map art directly from the web app's city-cover API (`conciergeapp.vip/api/cities/cover?city=...`) — real and dense enough, but Jon's own native-app screenshot (above) is better: same map, plus real app chrome, and it's genuinely mobile-sourced rather than a desktop browser session.
 
-## Work index + case study queue (spec §9)
+## Work index queue (spec §9)
 
-All six render as styled hatched placeholders until captured — the site is
+**Amended 2026-08-20.** The three `composer-*` case-study figures are struck from
+this queue: they are live recreations now, not captures (spec §7.2). The trip id
+here was `/trips/135`, which 404s — the live Chicago trip is `/trips/158`.
+
+Note that `trip-itinerary.png` is blocked on the same problem that killed the
+case-study captures: no venue on this trip carries a photo, so the screen renders
+its no-photo fallback and a capture is grey tiles. Either drop photos onto the
+venues first, or recreate the pacing dial the way the ceremony beats were done —
+`packages/web/src/components/trip/PacingDial.jsx` is 73 lines. Do not click the
+dial on a live trip to stage a shot: it POSTs to `/api/trips/:id/days/:dayId/repace`
+and rewrites the day.
+
+The rest render as styled hatched placeholders until captured — the site is
 complete and shippable without them.
 
 | Filename | Screen | Feeds |
@@ -44,6 +56,3 @@ complete and shippable without them.
 | `vibe-tagger.png` | tag chips + evidence popover | Work index, entry 04 |
 | `curation-diff.png` | before/after ranked list | Work index, entry 05 |
 | `trip-itinerary.png` | Calm / Balanced / Full pacing (already listed above) | Work index, entry 06 |
-| `composer-ceremony-cover.png` | cover beat, city line-art behind the title | Case study, figure 1 |
-| `composer-day-spread.png` | day spread, rotating venue hero | Case study, figure 2 |
-| `composer-closing-route.png` | closing beat, route drawing in | Case study, figure 3 |

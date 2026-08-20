@@ -40,6 +40,12 @@
   --cg-bordeaux:    #6b1f2e; /* light-mode accent register · work-index tone */
   --cg-radius:      12px;
   --cg-hairline:    rgba(224, 200, 130, 0.14);
+  /* Concierge's own display serif, as ComposingCeremony.css declares it.
+     Not portfolio chrome — the same carve-out Ledger's Georgia gets in
+     --lg-serif (spec §4.3). Unlike Georgia this one is not a system face,
+     so Base.astro requests it; the rest of the chain is the product's own
+     declared fallback. */
+  --cg-serif:       "Cormorant Garamond", "Times New Roman", Times, serif;
   /* Ledger — "Town Hall" (dark-first) */
   --lg-emerald:  #02221e;
   --lg-emerald-2:#15392f;
