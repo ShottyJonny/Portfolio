@@ -1,0 +1,62 @@
+---
+// Entry 08 — anchor spread, before and after, scored over 200+ seeded runs.
+// Numbers are the case study's own (spec §7.5). Scale is 0–4.
+const MAX = 4;
+const cities = [
+  { city: 'Chicago',  before: 1.17, after: 4.0 },
+  { city: 'New York', before: 1.0,  after: 3.0 },
+];
+const pct = (v: number) => `${(v / MAX) * 100}%`;
+---
+
+<div class="ad">
+  {cities.map((c) => (
+    <div class="ad__group">
+      <p class="ad__city">{c.city}</p>
+      <div class="ad__bar">
+        <span class="ad__fill ad__fill--before" style={`width:${pct(c.before)}`}></span>
+        <span class="ad__val">{c.before.toFixed(2)}</span>
+      </div>
+      <div class="ad__bar">
+        <span class="ad__fill ad__fill--after" style={`width:${pct(c.after)}`}></span>
+        <span class="ad__val">{c.after.toFixed(2)}</span>
+      </div>
+    </div>
+  ))}
+  <p class="ad__note">Anchors per trip, before and after. Over two hundred seeded runs.</p>
+</div>
+
+<style>
+  .ad { background: var(--cg-card); border-radius: var(--r-chip); padding: 1rem 0.9rem; }
+  .ad__group { margin-bottom: 0.85rem; }
+  .ad__city {
+    margin: 0 0 5px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cg-ink-3-aa);
+  }
+  .ad__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 15px;
+    margin-bottom: 4px;
+  }
+  .ad__fill { height: 9px; border-radius: 1px; }
+  /* A data bar, not text: the 3:1 non-text threshold applies and #706860 clears
+     it at 3.18:1. It stays the product's own dim token so the "before" bar reads
+     visibly duller than the gold "after" bar — that contrast is the point. */
+  .ad__fill--before { background: var(--cg-ink-3); }
+  .ad__fill--after  { background: var(--cg-gold); }
+  .ad__val { font-family: var(--font-mono); font-size: 10px; color: var(--cg-ink-2); }
+  .ad__note {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    line-height: 1.5;
+    color: var(--cg-ink-3-aa);
+  }
+</style>

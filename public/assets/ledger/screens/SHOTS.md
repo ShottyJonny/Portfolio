@@ -18,3 +18,12 @@ behind that frame is ~30× the bytes for no visible gain.
 - "Your Lens" 4-axis compass (Economic / National Identity / Authority & Freedom / Social & Cultural), diamond visualization with gradient-colored points — appears on both the dashboard and quiz results.
 - Ask Vera (AI issue-explainer chat) — not yet explored in depth.
 - Live Polls page — not yet explored in depth.
+
+## Not needed for the current site
+
+- `floor.png` — still **Hold** (Jon is reworking the page). `ledger-capture.mp4`
+  stays committed but unreferenced; the live compass recreation won the entry-12
+  slot instead (spec §6.4). Both are held for a future Ledger case study.
+- `ios-companion.png` — the Ledger iOS home card ships a placeholder **by
+  design** until the app exists. The card's subject is that the work is
+  unfinished; do not substitute a mockup.

@@ -25,7 +25,7 @@ The animated work is **relocated, not deleted**. `LedgerQuiz.astro` (481 lines) 
 |---|---|
 | Three screens as routes, tabs, or one scroll? | **Real Astro routes.** Shareable case-study URL, working back button, per-page CSS/JS. |
 | Fate of the live recreations? | **Move into the work index** as entry media. Nothing built is deleted. |
-| Ten examples with no screenshot? | **Build 5 as diagrams, 2 are already live recreations, 3 stay honest placeholders.** |
+| Ten examples with no screenshot? | ~~Build 5 as diagrams, 2 are already live recreations, 3 stay honest placeholders.~~ **Amended 2026-08-20: 5 diagrams, 5 live recreations, 0 placeholders.** |
 | About and Contact sections? | **Dropped**, per the prototype. Header mailto + footer email line only. |
 
 ## 3. Route architecture
@@ -147,9 +147,9 @@ Array order is display order (Concierge 8, Ledger 5, Photography 3). The **displ
 | 01 | Concierge | Visual | First-run screen | capture — `welcome-mobile.webp` / `.mp4` |
 | 02 | Concierge | Visual | Street map drawn, not embedded | capture — `map-chicago-mobile.webp` |
 | 03 | Concierge | Interaction | Boards as photo collages | capture — `boards-index-mobile.webp` |
-| 04 | Concierge | Systems | Vibe tags with their evidence | **pending** — `vibe-tagger.png` |
-| 05 | Concierge | Systems | Curation that drops the traps | **pending** — `curation-diff.png` |
-| 06 | Concierge | Interaction | Itinerary pacing | **pending** — `trip-itinerary.png` |
+| 04 | Concierge | Systems | Vibe tags with their evidence | **live** — `VibeEvidence` |
+| 05 | Concierge | Systems | Curation that drops the traps | **live** — `CurationDiff` |
+| 06 | Concierge | Interaction | Itinerary pacing | **live** — `TripPacing` |
 | 07 | Concierge | Systems | Composer v2: decision and labour split | diagram — `ComposerSpine` |
 | 08 | Concierge | Systems | Anchors spread across days | diagram — `AnchorDistribution` |
 | 09 | Ledger | Design system | The Town Hall palette | diagram — `TokensDiagram` |
@@ -161,7 +161,21 @@ Array order is display order (Concierge 8, Ledger 5, Photography 3). The **displ
 | 15 | Photography | Systems | Checkout on serverless functions | capture — `urban-sisyphus.jpg` |
 | 16 | Photography | Systems | Installable and offline | capture — `never-sleeps.jpg` |
 
-Totals: 6 captures, 2 live recreations, 5 diagrams, 3 pending. Per-project counts feeding the home cards: Concierge 8, Ledger 5, Photography 3.
+Totals: 6 captures, 5 live recreations, 5 diagrams, **0 pending**. *(Amended 2026-08-20: entries 04, 05 and 06 all moved from pending to live — see §6.4.1 and §6.4.2.)* Per-project counts feeding the home cards: Concierge 8, Ledger 5, Photography 3.
+
+**Entries 04 and 05 resolution (amended 2026-08-20).** Both specced as captures; both now live recreations, for the same reasons as §6.4.1 and §7.2. With these two the work index carries no placeholders at all — every one of the sixteen resolves to real media.
+
+`VibeEvidence` (entry 04) is built from `server/aiVibeTagger.js`. Its subject is the parser rule that makes a tag checkable: whatever confidence Claude Haiku returns is clamped to `LLM_CONFIDENCE_CAP = 0.85`, so the model is never allowed to report certainty however sure it claims to be. The fourteen canonical tags and the three field descriptions are verbatim from that file; selecting a chip past the ceiling shows the claim being brought down to it.
+
+`CurationDiff` (entry 05) is built from `server/curation/honestCurate.js`. It toggles a ranked list between the popularity order it arrives in and the order the pass produces, showing the two rules the entry claims: traps are **demoted, not deleted** (`if (!!a._trap !== !!b._trap) return a._trap ? 1 : -1`), and the pass over-fetches by a BENCH before slicing to `targetCount`, so demoting one costs the list nothing and the count holds.
+
+**Neither names a venue, and this is deliberate.** A confidence score, a taste score and a trap flag are all model judgements about a real business. Attaching invented ones to a named Chicago restaurant on a public portfolio would publish a verdict that business never earned — a reputational claim with nothing behind it. Entry 04's subject is therefore the contract rather than a sample of its output, and entry 05's rows are category descriptors. In both, the mechanism is real and the verdicts are not claimed.
+
+**Entry 06 resolution (amended 2026-08-20).** Specced as a capture of `/trips/158`'s itinerary; now the live `TripPacing` recreation. Two reasons, the same pair that moved the case-study figures in §7.2. The capture is not available — no venue on the trip carries a photograph, so the real screen renders its no-photo fallback and a screenshot is a column of grey tiles. And it is the wrong medium: pacing is a control, and a still of a control shows nothing.
+
+The recreation is built from `PacingDial.jsx` and the endpoint behind it, `POST /api/trips/:id/days/:dayId/repace`. Every string is real — day 4's venues and times in order, and the pacing rule under each level verbatim from that endpoint's own system prompt. The levels select honest subsets of the real day: calm keeps the anchor alone, balanced adds two orbits, full adds three, which is the server's rule applied to real stops.
+
+The anchor never drops, because the endpoint's hard rule is that it cannot. That constraint is the design decision the entry is about, so the recreation shows the rule beside its effect rather than only the effect.
 
 **Entry 12 resolution.** Both the live compass recreation and `LedgerFloor`'s genuine `ledger-capture.mp4` want this slot. **The live recreation wins** — it is interactive, it is the thing being described, and it degrades to a static settled state under reduced motion. `LedgerFloor.astro` is retired from the page; `ledger-capture.mp4` stays committed in the repo for a future Ledger case study. `SHOTS.md` already holds the Floor capture at "do not capture until it's settled", so nothing is lost by not featuring it now.
 
@@ -187,9 +201,30 @@ Then alternating light / dark bands:
 
 `CaseMasthead`, `CaseMeta`, `CaseSection` (takes a `tone` of light/dark), `Figure` (media + label + caption), `RuleTable`, `ScoreTable`, `WatchList`. All are driven from `src/data/cases.ts` so a second case study needs no new components.
 
-### 7.2 Case-study figures — all three pending
+### 7.2 Case-study figures — live recreations
 
-`composer-ceremony-cover.png`, `composer-day-spread.png`, `composer-closing-route.png`. These are live features on web and iOS, so a **real capture is the right evidence** and a recreation would be the wrong call here — unlike entries 12 and 13, where the recreation is itself the artefact being shown. They ship as hatched placeholders with the prototype's captions until captured.
+**Amended 2026-08-20. This section previously called for captures; it now calls for recreations.** The original reasoning was that the ceremony is a shipping feature on web and iOS, so a photograph of the real thing is the honest evidence — unlike entries 12 and 13, where the recreation *is* the artefact.
+
+Two things overturned it:
+
+1. **The captures were not available.** The ceremony's day spread is built on `RotatingHero`, which renders the day's venue photographs. No venue on the live Chicago trip (`/trips/158`) carries a photo, so the app renders its no-photo fallback and a capture would be empty frames. The same data feeds the itinerary screen, which is why entry 06's capture is blocked for the same reason.
+2. **Interactivity is the better evidence.** On a site whose claim is that its author ships working software, a beat that draws itself in argues that case more directly than a still of one that did.
+
+The three figures are therefore `ComposerCover`, `ComposerDaySpread` and `ComposerClosing` in `src/components/live/`, recreated from the Concierge repo's own `CeremonyCover.jsx`, `CeremonyDaySpread.jsx`, `RotatingHero.jsx`, `CeremonyClosing.jsx` and `CeremonyRoute.jsx`, driven by `src/data/ceremony.ts` — the live Chicago trip's real labels, notes, venues and times.
+
+`src/data/ceremony.ts` also ports the product's Web Mercator projection (`geoProject.js`) and its orthogonal path builder (`orthogonalRoute.js`), so the closing route's geometry is the product's own arithmetic rather than a drawing of it.
+
+**What is substituted, and why.** Three things could not be recreated from real material, and each is documented at its call site:
+
+| Substitution | Reason |
+|---|---|
+| The cover's city plate is a drawn Chicago grid | The real plate comes from the product's `/api/cities/cover` endpoint. A portfolio must not depend on a live API at build time. |
+| The day-spread hero rotates typographic plates, not photographs | No venue on the trip has a photo (see above). Three venue photographs would make it the real thing. |
+| No drop-cap lede on the day spread | The lede is `day.narrative`, empty on all four days — the real spread would not render it either. |
+
+Stop coordinates are published landmark positions, not the app's stored `lat`/`lng`, which is not readable from outside the app. The route's *shape* — Mercator-projected stops joined by horizontal-then-vertical hops — is the mechanism being shown, and it survives that drift.
+
+**Deliberate departures from the product's own values**, both because a figure is roughly a quarter of a phone's width: the route strokes at 9 rather than 2.5 (2.5 renders sub-pixel at figure scale), and frames at `zoom: 1.06` rather than `1.3` (at 1.3 the northern Lincoln Park leg leaves the panel entirely).
 
 ## 8. Component inventory
 
@@ -215,20 +250,9 @@ Then alternating light / dark bands:
 
 ## 9. Shot queue
 
-Six capturable screens, to be appended to the existing `SHOTS.md` manifests:
+**Amended 2026-08-20: this queue is empty.** All six shots are struck — the three `composer-*` case-study figures (§7.2), `trip-itinerary.png` (§6.4.1), and `vibe-tagger.png` and `curation-diff.png` (§6.4.2) are live recreations now.
 
-| File | Screen | Manifest |
-|---|---|---|
-| `vibe-tagger.png` | tag chips + evidence popover | Concierge |
-| `curation-diff.png` | before/after ranked list | Concierge |
-| `trip-itinerary.png` | Calm / Balanced / Full pacing | Concierge — *already listed as "Jon provides"* |
-| `composer-ceremony-cover.png` | cover beat, city line-art behind title | Concierge |
-| `composer-day-spread.png` | day spread, rotating venue hero | Concierge |
-| `composer-closing-route.png` | closing beat, route drawing in | Concierge |
-
-Plus `ios-companion.png`, which stays a placeholder by design until the Ledger iOS app exists.
-
-All six go through the existing `npm run shots` pipeline. The site is complete and shippable without them — each renders as a styled placeholder.
+The site no longer waits on a capture. `ios-companion.png` remains, and stays a placeholder by design until the Ledger iOS app exists — the card's subject is that the work is unfinished.
 
 ## 10. Accessibility
 

@@ -1,0 +1,299 @@
+---
+// Entry 12 — Ledger's four-axis result compass. Recreated from the real
+// axes.yaml + QUIZ_AXIS_VISUALS: exact colours and pole labels, morphing
+// through real classifier archetypes. Split out of the old LedgerQuiz section,
+// where the deck drove its beat; it now drives itself on the same 3400ms.
+const axes = [
+  { key: 'economic',  pos: 'top',    name: 'Economic',            color: '#7AA678', left: 'Collectivism',     right: 'Individualism' },
+  { key: 'national',  pos: 'right',  name: 'National Identity',   color: '#B5AE92', left: 'Internationalism', right: 'Nationalism' },
+  { key: 'authority', pos: 'bottom', name: 'Authority & Freedom', color: '#7E7CA8', left: 'Libertarianism',   right: 'Authoritarianism' },
+  { key: 'social',    pos: 'left',   name: 'Social & Cultural',   color: '#B68A7E', left: 'Progressivism',    right: 'Traditionalism' },
+];
+const archetypes = [
+  { name: 'a Pragmatic Center',      leans: { economic:  0.10, national:  0.06, authority:  0.05, social: -0.08 } },
+  { name: 'a Social Democrat',       leans: { economic: -0.85, national: -0.38, authority:  0.42, social: -0.80 } },
+  { name: 'a Market Conservative',   leans: { economic:  0.85, national:  0.34, authority: -0.42, social:  0.80 } },
+  { name: 'a National Conservative', leans: { economic:  0.66, national:  0.85, authority:  0.80, social:  0.74 } },
+  { name: 'a Civil Libertarian',     leans: { economic:  0.28, national: -0.30, authority: -0.90, social: -0.42 } },
+  { name: 'an Economic Populist',    leans: { economic: -0.85, national:  0.50, authority:  0.40, social:  0.22 } },
+];
+
+const R = 78, C = 100;
+const dir = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
+const point = (pos, lean) => {
+  const [dx, dy] = dir[pos];
+  const m = Math.abs(lean) * R;
+  return [C + dx * m, C + dy * m];
+};
+const leanLabel = (a, lean) => (Math.abs(lean) < 0.2 ? 'Balanced' : lean < 0 ? a.left : a.right);
+const first = archetypes[0];
+const initPts = axes.map((a) => point(a.pos, first.leans[a.key]));
+const initPoly = initPts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
+const axesData = axes.map((a) => ({ key: a.key, pos: a.pos, left: a.left, right: a.right }));
+---
+
+<div class="compasswrap">
+  <figure class="quizcard">
+    <div class="quizcard__chrome">
+      <p class="quizcard__eyebrow">03 / 07 · Your Shape</p>
+      <p class="quizcard__ghost">&ldquo;Find out where you <em>actually</em> stand.&rdquo;</p>
+    </div>
+
+    <div
+      class="compass"
+      aria-hidden="true"
+      data-archetypes={JSON.stringify(archetypes)}
+      data-axes={JSON.stringify(axesData)}
+    >
+      <svg class="compass__svg" viewBox="0 0 200 200">
+        <circle class="compass__ring" cx="100" cy="100" r="78" />
+        <circle class="compass__ring" cx="100" cy="100" r="52" />
+        <circle class="compass__ring" cx="100" cy="100" r="26" />
+        <line class="compass__spoke" x1="100" y1="100" x2="100" y2="22" />
+        <line class="compass__spoke" x1="100" y1="100" x2="178" y2="100" />
+        <line class="compass__spoke" x1="100" y1="100" x2="100" y2="178" />
+        <line class="compass__spoke" x1="100" y1="100" x2="22" y2="100" />
+        <polygon class="compass__shape" points={initPoly} />
+        {axes.map((a, i) => (
+          <circle class="compass__dot" data-axis={a.key} cx={initPts[i][0].toFixed(1)} cy={initPts[i][1].toFixed(1)} r="5.5" style={`fill:${a.color}`} />
+        ))}
+      </svg>
+      {axes.map((a) => (
+        <span class={`compass__label compass__label--${a.pos}`}>
+          <span class="compass__axis">{a.name}</span>
+          <em class="compass__lean" data-axis={a.key}>{leanLabel(a, first.leans[a.key])}</em>
+        </span>
+      ))}
+    </div>
+
+    <p class="quizcard__payoff" data-role="name">{first.name}.</p>
+    <div class="quizcard__progress"><span class="quizcard__progress-fill"></span></div>
+  </figure>
+</div>
+
+<script>
+  type Lean = Record<string, number>;
+  type Arch = { name: string; leans: Lean };
+  type Ax = { key: string; pos: 'top' | 'right' | 'bottom' | 'left'; left: string; right: string };
+
+  const R = 78, C = 100;
+  const DIR: Record<string, [number, number]> = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
+
+  document.querySelectorAll<HTMLElement>('.compass').forEach((el) => {
+    const archetypes: Arch[] = JSON.parse(el.dataset.archetypes || '[]');
+    const axes: Ax[] = JSON.parse(el.dataset.axes || '[]');
+    if (!archetypes.length || !axes.length) return;
+
+    const dots = axes.map((a) => el.querySelector<SVGCircleElement>(`.compass__dot[data-axis="${a.key}"]`));
+    const leanEls = axes.map((a) => el.querySelector<HTMLElement>(`.compass__lean[data-axis="${a.key}"]`));
+    const poly = el.querySelector<SVGPolygonElement>('.compass__shape');
+    const nameEl = el.closest('.quizcard')?.querySelector<HTMLElement>('[data-role="name"]');
+
+    const target = (arch: Arch) =>
+      axes.map((a) => {
+        const L = arch.leans[a.key] ?? 0;
+        const m = Math.abs(L) * R;
+        const [dx, dy] = DIR[a.pos];
+        return { x: C + dx * m, y: C + dy * m };
+      });
+    const label = (a: Ax, L: number) => (Math.abs(L) < 0.2 ? 'Balanced' : L < 0 ? a.left : a.right);
+
+    const paint = (pts: { x: number; y: number }[]) => {
+      pts.forEach((p, i) => {
+        dots[i]?.setAttribute('cx', p.x.toFixed(1));
+        dots[i]?.setAttribute('cy', p.y.toFixed(1));
+      });
+      poly?.setAttribute('points', pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+    };
+    const setText = (arch: Arch) => {
+      axes.forEach((a, i) => { if (leanEls[i]) leanEls[i]!.textContent = label(a, arch.leans[a.key] ?? 0); });
+      if (nameEl) nameEl.textContent = arch.name + '.';
+    };
+
+    let cur = target(archetypes[0]);
+    paint(cur);
+    setText(archetypes[0]);
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const setLeans = (arch: Arch) =>
+      axes.forEach((a, i) => { if (leanEls[i]) leanEls[i]!.textContent = label(a, arch.leans[a.key] ?? 0); });
+
+    const morph = (to: { x: number; y: number }[], onDone?: () => void) => {
+      const from = cur.map((p) => ({ ...p }));
+      const dur = 1200;
+      let startT: number | null = null;
+      const frame = (t: number) => {
+        if (startT === null) startT = t;
+        const k = Math.min(1, (t - startT) / dur);
+        const e = k < 0.5 ? 8 * k * k * k * k : 1 - Math.pow(-2 * k + 2, 4) / 2; // easeInOutQuart — deliberate
+        const pts = from.map((p, i) => ({ x: p.x + (to[i].x - p.x) * e, y: p.y + (to[i].y - p.y) * e }));
+        paint(pts);
+        if (k < 1) requestAnimationFrame(frame);
+        else { cur = to; onDone?.(); }
+      };
+      requestAnimationFrame(frame);
+    };
+
+    let idx = 0;
+    const next = () => {
+      idx = (idx + 1) % archetypes.length;
+      const arch = archetypes[idx];
+      // withdraw the verdict, let the shape re-form, then reveal it — a beat of ceremony
+      if (nameEl) { nameEl.style.opacity = '0'; nameEl.style.transform = 'translateY(7px)'; }
+      setLeans(arch);
+      morph(target(arch), () => {
+        if (nameEl) { nameEl.textContent = arch.name + '.'; nameEl.style.opacity = '1'; nameEl.style.transform = 'translateY(0)'; }
+        poly?.classList.add('is-settling');
+        window.setTimeout(() => poly?.classList.remove('is-settling'), 640);
+      });
+    };
+    // Self-driven: the deck used to supply this beat, but the two are separate
+    // work entries now. Same 3400ms so they still read as one product.
+    let timer: number | undefined;
+    const start = () => { if (timer === undefined) timer = window.setInterval(next, 3400); };
+    const stop = () => { if (timer !== undefined) { clearInterval(timer); timer = undefined; } };
+    new IntersectionObserver(
+      (entries) => entries.forEach((e) => (e.isIntersecting ? start() : stop())),
+      { threshold: 0.3 }
+    ).observe(el);
+  });
+</script>
+
+<style>
+  .compasswrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+  }
+  .quizcard {
+    position: relative;
+    width: min(100%, 22rem);
+    aspect-ratio: 1 / 1;
+    border-radius: 12px; /* Ledger's own radius — not the portfolio's 3px */
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    background: var(--lg-emerald);
+    border: 1px solid var(--lg-hairline);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: 0;
+  }
+  .quizcard__chrome {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .quizcard__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(239, 229, 207, 0.6);
+    margin: 0;
+  }
+  .quizcard__ghost {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    line-height: 1.4;
+    text-align: right;
+    max-width: 13ch;
+    /* Lifted from .38 (3.02:1) — this is real text, however ghostly the intent.
+       .55 measures 4.90:1 on emerald and still reads as a background flourish. */
+    color: rgba(239, 229, 207, 0.55);
+    margin: 0;
+  }
+  .quizcard__ghost em {
+    font-style: normal;
+    color: rgba(199, 154, 63, 0.85); /* 5.02:1. At .65 it measured 3.45:1 */
+  }
+
+  /* --- 4-axis compass (real Ledger axes/colors) --- */
+  .compass {
+    position: relative;
+    width: min(74%, 190px);
+    aspect-ratio: 1 / 1;
+    margin: 2px auto 0;
+  }
+  .compass__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .compass__ring { fill: none; stroke: var(--lg-parch); stroke-opacity: 0.09; stroke-width: 1; }
+  .compass__spoke { stroke: var(--lg-parch); stroke-opacity: 0.12; stroke-width: 1; }
+  .compass__shape {
+    fill: rgba(226, 187, 95, 0.10);
+    stroke: var(--lg-brass-br);
+    stroke-opacity: 0.8;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 2px rgba(226, 187, 95, 0.22));
+    transition: stroke-opacity 0.5s ease, stroke-width 0.5s ease, filter 0.5s ease;
+  }
+  .compass__shape.is-settling {
+    stroke-opacity: 1;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 7px rgba(226, 187, 95, 0.55));
+  }
+  .compass__dot { stroke: rgba(2, 34, 30, 0.55); stroke-width: 1.2; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
+
+  .compass__label {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .compass__label--top    { top: 0; left: 50%; transform: translate(-50%, 0); align-items: center; text-align: center; }
+  .compass__label--bottom { bottom: 0; left: 50%; transform: translate(-50%, 0); align-items: center; text-align: center; }
+  .compass__label--left   { top: 50%; left: 0; transform: translateY(-50%); align-items: flex-start; text-align: left; }
+  .compass__label--right  { top: 50%; right: 0; transform: translateY(-50%); align-items: flex-end; text-align: right; }
+  .compass__axis {
+    font-family: var(--font-sans);
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: rgba(239, 229, 207, 0.78);
+  }
+  .compass__lean {
+    font-style: italic;
+    font-family: var(--lg-serif);
+    font-size: 10px;
+    color: rgba(239, 229, 207, 0.52);
+    transition: color 0.4s ease;
+  }
+
+  .quizcard__payoff {
+    font-family: var(--lg-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(17px, 2.1vw, 22px);
+    color: var(--lg-brass-br);
+    text-align: center;
+    margin: 10px 0 0;
+    transition: opacity 0.55s var(--ease-reveal), transform 0.55s var(--ease-reveal);
+  }
+  .quizcard__progress {
+    height: 2px;
+    width: 100%;
+    background: rgba(239, 229, 207, 0.12);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 14px;
+  }
+  .quizcard__progress-fill {
+    display: block;
+    height: 100%;
+    width: 42.8%;
+    background: var(--lg-brass-br);
+  }
+</style>

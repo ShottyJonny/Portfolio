@@ -1,0 +1,176 @@
+---
+// Entry 13 — the shuffling question deck that leads into Ledger's reveal
+// ceremony. Real questions from content/quiz/v2/core.yaml; `pick` marks the
+// answered dot on the compact 5-point scale.
+const questions = [
+  { tag: 'Economic',  n: '05', pick: 3, text: 'Should government raise taxes on higher earners to fund stronger public services?' },
+  { tag: 'Government', n: '11', pick: 1, text: 'Should most policy decisions be made locally, even if rules differ widely by place?' },
+  { tag: 'Liberties', n: '17', pick: 4, text: "Should decisions about a person's own body be left mostly to that person?" },
+  { tag: 'Social',    n: '23', pick: 2, text: "Should schools teach this country's historical injustices, even when the material is uncomfortable?" },
+  { tag: 'Democracy', n: '29', pick: 4, text: 'Is a free press that challenges government essential to a healthy democracy?' },
+];
+const deckPositions = ['top', 'back1', 'back2'];
+---
+
+<div class="deckwrap">
+  <div class="deck" data-questions={JSON.stringify(questions)}>
+    {/* Only the top card is exposed to assistive tech. back1/back2 are offset,
+        rotated copies sitting mostly behind it — visually they read as a stack,
+        but unlabelled they would be announced as three unrelated questions in a
+        row. shuffle() moves this flag with the position. */}
+    {deckPositions.map((pos, i) => (
+      <article class="deck-card" data-pos={pos} aria-hidden={pos === 'top' ? undefined : 'true'}>
+        <p class="deck-card__tag">{questions[i].tag} · {questions[i].n}</p>
+        <p class="deck-card__q">{questions[i].text}</p>
+        <div class="deck-card__scale">
+          {[0, 1, 2, 3, 4].map((d) => <span class:list={['deck-dot', { 'is-on': d === questions[i].pick }]}></span>)}
+        </div>
+        <div class="deck-card__ends"><span>Disagree</span><span>Agree</span></div>
+      </article>
+    ))}
+  </div>
+</div>
+
+<script>
+  type Q = { tag: string; n: string; pick: number; text: string };
+
+  document.querySelectorAll<HTMLElement>('.deck').forEach((deck) => {
+    const questions: Q[] = JSON.parse(deck.dataset.questions || '[]');
+    const cards = [...deck.querySelectorAll<HTMLElement>('.deck-card')];
+    if (questions.length < 3 || cards.length < 3) return;
+    // Reduced motion gets a meaningful static state (spec §10): one readable
+    // question, not three stacked cards frozen mid-shuffle.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      deck.classList.add('is-static');
+      return;
+    }
+
+    const fill = (card: HTMLElement, q: Q) => {
+      const tag = card.querySelector('.deck-card__tag');
+      const text = card.querySelector('.deck-card__q');
+      if (tag) tag.textContent = `${q.tag} · ${q.n}`;
+      if (text) text.textContent = q.text;
+      card.querySelectorAll('.deck-dot').forEach((dot, d) => dot.classList.toggle('is-on', d === q.pick));
+    };
+
+    let byPos = { top: cards[0], back1: cards[1], back2: cards[2] };
+    let nextQ = 3;
+    let busy = false;
+
+    const shuffle = () => {
+      if (busy) return;
+      busy = true;
+      const top = byPos.top, b1 = byPos.back1, b2 = byPos.back2;
+      top.classList.add('shuffling');   // top flies out and over the others
+      b1.dataset.pos = 'top';           // the stack advances beneath it
+      b2.dataset.pos = 'back1';
+      // Hand the announced card over with the position, so AT always sees
+      // exactly one question rather than the whole stack.
+      top.setAttribute('aria-hidden', 'true');
+      b1.removeAttribute('aria-hidden');
+      // Complete on a timer (matched to the 820ms keyframe) rather than
+      // animationend, so a missed event can never strand `busy` and freeze it.
+      window.setTimeout(() => {
+        fill(top, questions[nextQ % questions.length]);
+        nextQ++;
+        top.dataset.pos = 'back2';      // set target before clearing the anim → no jump
+        top.classList.remove('shuffling');
+        byPos = { top: b1, back1: b2, back2: top };
+        busy = false;
+      }, 840);
+    };
+
+    let timer: number | undefined;
+    const start = () => { if (timer === undefined) timer = window.setInterval(shuffle, 3400); };
+    const stop = () => { if (timer !== undefined) { clearInterval(timer); timer = undefined; } };
+    new IntersectionObserver(
+      (entries) => entries.forEach((e) => (e.isIntersecting ? start() : stop())),
+      { threshold: 0.3 }
+    ).observe(deck);
+  });
+</script>
+
+<style>
+  /* --- Shuffle deck (recreated from Ledger globals.css .quiz-chapter-deck-card
+     + the quiz-chapter-shuffle-b keyframe): three stacked cards; on advance the
+     top flings out over the others, then settles to the back of the stack. --- */
+  .deck {
+    display: grid;
+    grid-template-areas: "stack";
+    width: min(92%, 17rem);
+    margin: 6px auto;
+    overflow: visible;
+  }
+  .deck-card {
+    grid-area: stack;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--lg-emerald-2);
+    border: 1px solid var(--lg-hairline);
+    border-radius: 12px;
+    box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.65);
+    padding: 12px 14px;
+    height: 148px;              /* fixed so varying question length can't reflow the page */
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transform-origin: 50% 50%;
+    transition: transform 0.55s cubic-bezier(0.32, 0.72, 0.2, 1);
+    will-change: transform;
+  }
+  .deck-card[data-pos="top"]   { transform: translate(0, 0) rotate(0deg); z-index: 3; }
+  .deck-card[data-pos="back1"] { transform: translate(9px, 9px) rotate(1.3deg); z-index: 2; }
+  .deck-card[data-pos="back2"] { transform: translate(18px, 18px) rotate(2.6deg); z-index: 1; }
+  @keyframes deckShuffle {
+    0%   { transform: translate(0, 0) rotate(0deg); z-index: 5; }
+    50%  { transform: translate(96px, -22px) rotate(8deg); z-index: 5; }
+    51%  { z-index: 0; }
+    100% { transform: translate(18px, 18px) rotate(2.6deg); z-index: 0; }
+  }
+  .deck-card.shuffling {
+    animation: deckShuffle 820ms cubic-bezier(0.32, 0.72, 0.2, 1) forwards;
+  }
+  .deck.is-static .deck-card[data-pos='back1'],
+  .deck.is-static .deck-card[data-pos='back2'] { display: none; }
+  .deck-card__tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--lg-brass-br);
+    margin: 0;
+  }
+  .deck-card__q {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--lg-parch);
+    margin: 0;
+  }
+  .deck-card__scale { display: flex; gap: 7px; margin-top: auto; }
+  .deck-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(239, 229, 207, 0.35);
+  }
+  .deck-dot.is-on {
+    background: var(--lg-brass-br);
+    border-color: var(--lg-brass-br);
+    box-shadow: 0 0 6px rgba(226, 187, 95, 0.55);
+  }
+  .deck-card__ends {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    /* 4.90:1 on the card's --lg-emerald-2 ground. At .4 it measured 2.92:1 —
+       the worst on the page, and these are the scale's only two labels. */
+    color: rgba(239, 229, 207, 0.62);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .deck-card, .deck-card.shuffling { animation: none !important; transition: none !important; }
+  }
+</style>

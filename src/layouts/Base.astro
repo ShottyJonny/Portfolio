@@ -26,7 +26,7 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Spectral:wght@200;300&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -38,6 +38,17 @@ const {
       <slot />
     </main>
     <Footer />
+    <script>
+      // Looping captures are motion, and CSS cannot pause a video. Videos ship
+      // without `autoplay` and are started here only when motion is welcome, so
+      // reduced-motion and no-JS both settle on the poster frame.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => {
+          v.loop = true;
+          v.play().catch(() => {});   // autoplay refusal is not an error worth surfacing
+        });
+      }
+    </script>
   </body>
 </html>
 
@@ -48,9 +59,9 @@ const {
     left: 1rem;
     z-index: 1000;
     padding: 0.6rem 1.1rem;
-    background: var(--d-panel);
-    color: var(--d-ink);
-    border: 1px solid var(--d-hairline);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule);
     border-radius: var(--r-chip);
     font-family: var(--font-mono);
     font-size: 12px;

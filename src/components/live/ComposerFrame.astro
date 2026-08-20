@@ -1,0 +1,170 @@
+---
+// Shared chrome for the three composing-ceremony beats — the masthead rule and
+// the beat container, recreated from ComposingCeremony.css in the Concierge
+// repo (packages/web/src/components/trip/ComposingCeremony.css).
+//
+// The real ceremony is a full-screen phone overlay, so its type scale is keyed
+// to `vw`. Here each beat is a panel inside a page, so the same ratios are keyed
+// to `cqw` against this container instead: a 40px title on a 390px phone is
+// 10.3% of the width, and it stays 10.3% whatever the figure is sized to. Every
+// step keeps a px floor so a narrow column never renders it illegibly small.
+interface Props {
+  /** Beat label for assistive tech — these are figures, not live app chrome. */
+  label: string;
+  city?: string;
+  dates?: string;
+}
+const { label, city = 'Chicago', dates = 'Mon, Jul 13 – Thu, Jul 16' } = Astro.props;
+---
+
+<figure class="cmp" role="img" aria-label={label}>
+  <div class="cmp__masthead">
+    <span class="cmp__pub">Concierge</span>
+    <span class="cmp__meta">{city}<br />{dates}</span>
+  </div>
+  <div class="cmp__beat">
+    <slot />
+    <div class="cmp__footer"><slot name="footer" /></div>
+  </div>
+</figure>
+
+<style>
+  .cmp {
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--cg-black);
+    border: 1px solid var(--cg-hairline);
+    border-radius: var(--r-card);
+    /* Concierge's own display serif. Cormorant Garamond is requested in
+       Base.astro; the fallbacks are the product's own declared chain. */
+    font-family: var(--cg-serif);
+    color: var(--cg-ink);
+  }
+  .cmp__masthead {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 4.6cqw 5.1cqw 2.6cqw;
+    border-bottom: 1px solid var(--cg-hairline);
+  }
+  .cmp__beat {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 6.2cqw 5.6cqw;
+  }
+  .cmp__footer {
+    margin-top: auto;
+    padding-top: 2cqw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+
+<style is:global>
+  /* Shared beat typography. Global rather than scoped because the three beats
+     pass their content through this component's <slot>, and a scoped rule here
+     would not reach markup authored in the caller. Namespaced under .cmp so
+     nothing outside a ceremony panel can be caught by it. */
+  .cmp .cmp__pub {
+    font-family: var(--font-mono);
+    font-size: clamp(8px, 2.8cqw, 13px);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cg-gold);
+  }
+  .cmp .cmp__meta,
+  .cmp .cmp__footer {
+    font-family: var(--font-mono);
+    font-size: clamp(7.5px, 2.4cqw, 11px);
+    letter-spacing: 0.06em;
+    line-height: 1.45;
+    /* --cg-ink-3-aa, not the product's #706860: 5.27:1 on --cg-black where the
+       real token measures 3.50:1. Same tier, AA-safe. */
+    color: var(--cg-ink-3-aa);
+  }
+  .cmp .cmp__meta { text-align: right; }
+
+  .cmp .beat-title {
+    font-size: clamp(22px, 10.3cqw, 58px);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    margin: 1.5cqw 0 2cqw;
+  }
+  .cmp .beat-title em { font-style: italic; color: var(--cg-gold); }
+
+  .cmp .day-title {
+    font-size: clamp(17px, 7.4cqw, 42px);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.05;
+    margin: 0 0 2cqw;
+  }
+
+  .cmp .beat-eyebrow {
+    font-family: var(--font-mono);
+    font-size: clamp(7.5px, 2.5cqw, 11px);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cg-ink-3-aa);
+    margin: 0 0 1.5cqw;
+  }
+
+  .cmp .beat-italic {
+    font-style: italic;
+    font-size: clamp(11px, 3.9cqw, 20px);
+    line-height: 1.55;
+    color: var(--cg-ink-2);
+    margin: 0;
+  }
+
+  .cmp .beat-lede {
+    font-size: clamp(11px, 4.1cqw, 21px);
+    line-height: 1.55;
+    color: var(--cg-ink-2);
+    margin: 2cqw 0 0;
+  }
+  .cmp .beat-lede .drop {
+    float: left;
+    font-size: clamp(34px, 13.1cqw, 68px);
+    line-height: 0.85;
+    color: var(--cg-gold);
+    padding: 1cqw 2cqw 0 0;
+  }
+
+  .cmp .beat-rule {
+    height: 1px;
+    width: 40%;
+    margin: 3cqw 0 3.6cqw;
+    background: linear-gradient(to right, var(--cg-gold), transparent);
+  }
+
+  .cmp .cmp__pulse {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--cg-gold);
+    margin-right: 6px;
+    vertical-align: middle;
+    animation: cmp-pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes cmp-pulse { 0%, 100% { opacity: 0.3 } 50% { opacity: 1 } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cmp .cmp__pulse { animation: none; opacity: 0.7; }
+  }
+</style>

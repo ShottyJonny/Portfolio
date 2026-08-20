@@ -32,6 +32,7 @@ PUBLIC = ROOT / "public"
 RULES = [
     ("/screens/", 816, 82, False),   # phone + browser device frames
     ("cloudmark-", 240, 90, True),   # nav/footer/contact marks, <=40px
+    ("/photography/", 800, 82, False),  # thumbnails + hover preview, <=400px
 ]
 DEFAULT_RULE = (1600, 82, False)
 

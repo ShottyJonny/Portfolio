@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkIndex from '../../components/WorkIndex.astro';
+import { work, titleWord } from '../../data/work';
+---
+
+<Base
+  title="Work — Jon Hoffman"
+  description={`${titleWord(work.length)} examples of Jon Hoffman's design and engineering work, and exactly what he did on each.`}
+>
+  <WorkIndex />
+</Base>

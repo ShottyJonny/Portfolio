@@ -1,0 +1,219 @@
+---
+// Case-study figure 2 — the ceremony's day spread. Recreated from
+// CeremonyDaySpread.jsx + RotatingHero.jsx: the day eyebrow in words, the
+// concierge's preface, the day label, the anchor row, and the roman-numeral day
+// track in the footer — over a hero that crossfades through the day's venues on
+// a 4200ms beat with a caption and dots.
+//
+// TWO HONEST GAPS, both from the source data rather than the recreation:
+//
+// 1. The hero rotates typographic plates, not photographs. RotatingHero takes
+//    `dayHeroPhotos(day)` and renders nothing at all when a day has none — and
+//    none of this trip's venues carry a photo, which is the same reason a
+//    screenshot of this screen is not worth taking. The rotation, the 1100ms
+//    crossfade, the Ken-Burns drift, the caption and the dots are the real
+//    mechanism; only the plate behind them stands in for the missing image.
+// 2. No drop-cap lede. That paragraph is `day.narrative`, which is empty on
+//    every day of this trip, so the real spread would not render it either.
+import ComposerFrame from './ComposerFrame.astro';
+import { trip, days, formatTime, dayCount } from '../../data/ceremony';
+
+interface Props {
+  /** 1-indexed day to spread. Day 2 is the default — three stops make the
+   *  hero's rotation and its dot row legible without crowding them. */
+  day?: number;
+}
+const { day = 2 } = Astro.props;
+
+const WORD_NUMBER = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
+
+const d = days.find((x) => x.n === day) ?? days[0];
+const anchor = d.stops[0];
+const isLast = d.n === dayCount;
+const ROTATE_MS = 4200;
+---
+
+<ComposerFrame label={`Concierge's composing ceremony, day spread — day ${d.n}, ${d.label}`}>
+  <div class="hero" data-hero data-interval={ROTATE_MS}>
+    <div class="hero__frame">
+      {d.stops.map((s, i) => (
+        <div class:list={['hero__plate', { 'is-active': i === 0 }]} data-plate aria-hidden="true">
+          <span class="hero__plate-rule"></span>
+          <span class="hero__plate-name">{s.venue}</span>
+          <span class="hero__plate-time">{formatTime(s.time)}</span>
+        </div>
+      ))}
+      <div class="hero__scrim"></div>
+    </div>
+    <div class="hero__caption" data-caption>{d.stops[0].venue}</div>
+    {d.stops.length > 1 && (
+      <div class="hero__dots" aria-hidden="true">
+        {d.stops.map((_, i) => (
+          <span class:list={['hero__dot', { 'is-active': i === 0 }]} data-dot></span>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <p class="beat-eyebrow">Day {WORD_NUMBER[d.n] || d.n}</p>
+  <p class="beat-italic">{d.note}</p>
+  <h2 class="day-title">{d.label}</h2>
+  <p class="day-anchor">
+    <strong>{anchor.venue}</strong><span>{formatTime(anchor.time)}</span>
+  </p>
+
+  <Fragment slot="footer">
+    <span class="daytrack">
+      {days.map((x) => (
+        <span class:list={['daytrack__n', { 'is-current': x.n === d.n }]}>{ROMAN[x.n] || x.n}</span>
+      ))}
+    </span>
+    <span>
+      {isLast
+        ? 'closing soon…'
+        : <Fragment><span class="cmp__pulse"></span>thinking about day {ROMAN[d.n + 1] || d.n + 1}…</Fragment>}
+    </span>
+  </Fragment>
+</ComposerFrame>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hero]').forEach((hero) => {
+    const plates = [...hero.querySelectorAll<HTMLElement>('[data-plate]')];
+    const dots = [...hero.querySelectorAll<HTMLElement>('[data-dot]')];
+    const caption = hero.querySelector<HTMLElement>('[data-caption]');
+    const interval = Number(hero.dataset.interval || 4200);
+    if (plates.length <= 1) return;
+    // Reduced motion holds the first plate — a settled, readable state, which is
+    // what the real hero degrades to when it is handed a single photo.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const names = plates.map((p) => p.querySelector('.hero__plate-name')?.textContent ?? '');
+    let i = 0;
+    let timer: number | undefined;
+
+    const show = (next: number) => {
+      plates[i]?.classList.remove('is-active');
+      dots[i]?.classList.remove('is-active');
+      i = next;
+      plates[i]?.classList.add('is-active');
+      dots[i]?.classList.add('is-active');
+      if (caption) caption.textContent = names[i];
+    };
+
+    // Only rotate while the figure is on screen — an off-screen timer is work
+    // nobody sees, and the beat should start from the top when it returns.
+    new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          timer ??= window.setInterval(() => show((i + 1) % plates.length), interval);
+        } else if (timer) {
+          clearInterval(timer);
+          timer = undefined;
+          show(0);
+        }
+      }
+    }, { threshold: 0.3 }).observe(hero);
+  });
+</script>
+
+<style>
+  .hero { position: relative; margin: 0 0 4.6cqw; }
+  .hero__frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: linear-gradient(135deg, #2a2419, #18140b);
+  }
+  .hero__plate {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6cqw;
+    opacity: 0;
+    transition: opacity 1100ms ease-in-out;
+    animation: cmp-kenburns-plate 14s ease-in-out infinite alternate;
+  }
+  .hero__plate.is-active { opacity: 1; }
+  .hero__plate-rule {
+    width: 8cqw;
+    height: 1px;
+    background: var(--cg-gold);
+    opacity: 0.7;
+  }
+  .hero__plate-name {
+    font-size: clamp(12px, 4.4cqw, 24px);
+    font-style: italic;
+    color: var(--cg-on-photo);
+    text-align: center;
+    padding: 0 6cqw;
+    line-height: 1.2;
+  }
+  .hero__plate-time {
+    font-family: var(--font-mono);
+    font-size: clamp(7.5px, 2.3cqw, 11px);
+    letter-spacing: 0.16em;
+    color: var(--cg-gold);
+  }
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(15, 15, 15, 0) 55%, rgba(15, 15, 15, 0.65));
+  }
+  .hero__caption {
+    position: absolute;
+    left: 3cqw;
+    bottom: 2.4cqw;
+    z-index: 1;
+    font-family: var(--font-mono);
+    font-size: clamp(7.5px, 2.5cqw, 11px);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cg-ink-2);
+  }
+  .hero__dots {
+    position: absolute;
+    right: 3cqw;
+    bottom: 3cqw;
+    z-index: 1;
+    display: flex;
+    gap: 1.3cqw;
+  }
+  .hero__dot {
+    width: 1.3cqw;
+    min-width: 4px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transition: background 300ms ease-out;
+  }
+  .hero__dot.is-active { background: var(--cg-gold); }
+
+  .day-anchor {
+    margin: 4cqw 0 0;
+    display: flex;
+    align-items: baseline;
+    gap: 2.6cqw;
+    font-family: var(--font-sans);
+    font-size: clamp(10px, 3.6cqw, 18px);
+    color: var(--cg-ink);
+  }
+  .day-anchor strong { color: var(--cg-gold); font-weight: 600; }
+  .day-anchor span { font-family: var(--font-mono); font-size: 0.8em; color: var(--cg-ink-3-aa); }
+
+  .daytrack { display: inline-flex; gap: 2cqw; }
+  .daytrack__n.is-current { color: var(--cg-gold); }
+
+  @keyframes cmp-kenburns-plate {
+    from { transform: scale(1.04); }
+    to   { transform: scale(1.12); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__plate { animation: none; transition: none; }
+  }
+</style>

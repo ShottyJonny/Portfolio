@@ -1,0 +1,89 @@
+---
+// SCAFFOLD — not part of the site's architecture. The three ceremony beats are
+// case-study figures (spec §7.2) and their real home is /work/trip-composer,
+// which is not built yet. This page exists so they can be looked at in a
+// browser; fold them into the case study and delete it.
+import Base from '../layouts/Base.astro';
+import ComposerCover from '../components/live/ComposerCover.astro';
+import ComposerDaySpread from '../components/live/ComposerDaySpread.astro';
+import ComposerClosing from '../components/live/ComposerClosing.astro';
+
+const figures = [
+  {
+    label: 'Figure 1',
+    caption: 'The cover beat. The trip is addressed, not announced — the city set in italic gold, the count of saves read back, the date in longhand.',
+    Comp: ComposerCover,
+  },
+  {
+    label: 'Figure 2',
+    caption: 'A day spread. The concierge prefaces the day in its own voice before naming it, and the hero rotates through the day’s venues on a 4.2-second beat.',
+    Comp: ComposerDaySpread,
+  },
+  {
+    label: 'Figure 3',
+    caption: 'The closing beat. Fourteen stops in day order, projected and joined by right angles that echo the street grid, drawing themselves in as the counts run up.',
+    Comp: ComposerClosing,
+  },
+];
+---
+
+<Base title="Ceremony figures — scaffold">
+  <main class="wrap">
+    <p class="eyebrow">Scaffold · composing ceremony</p>
+    <h1>Three figures for the composer case study</h1>
+    <p class="lede">
+      Recreated from the Concierge repo’s own ceremony components against the live
+      Chicago trip. Nothing here is a screenshot.
+    </p>
+
+    <div class="figures">
+      {figures.map(({ label, caption, Comp }) => (
+        <figure class="fig">
+          <Comp />
+          <figcaption>
+            <span class="fig__label">{label}</span>
+            <span class="fig__cap">{caption}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </main>
+</Base>
+
+<style>
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 0.75rem;
+  }
+  h1 {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: clamp(30px, 4.4vw, 52px);
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    margin: 0 0 0.75rem;
+    color: var(--ink);
+  }
+  .lede { max-width: 46ch; color: var(--ink-2); margin: 0 0 3rem; }
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .fig { margin: 0; }
+  figcaption { margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.35rem; }
+  .fig__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .fig__cap { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+</style>

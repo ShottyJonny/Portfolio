@@ -1,74 +1,136 @@
 ---
-// Hero — full-height opener. Directional copy per redesign spec §6; final
-// wording is an open item (BUILD-BRIEF.md §8), same as the rest of the copy.
+// Hero — two-column, align-items:end (spec §5.1). The right column of ruled
+// product rows replaces ProofStrip.astro and WorkIntro.astro entirely.
+const products = [
+  {
+    name: 'Concierge & Co',
+    desc: 'Travel discovery that ranks for locals, not tourists.',
+    href: 'https://conciergeapp.vip',
+    label: 'conciergeapp.vip',
+  },
+  {
+    name: 'Ledger',
+    desc: 'A nonpartisan voter guide, every claim traced to public record.',
+    href: 'https://ledger.vote',
+    label: 'ledger.vote',
+  },
+  {
+    name: 'Jon Hoffman Photography',
+    desc: 'A print store on Stripe, installable offline.',
+    href: 'https://jonhoffmanphotography.com',
+    label: 'jonhoffmanphotography.com',
+  },
+];
 ---
 
-<section class="section section--dark hero" aria-label="Introduction">
+<section class="hero" aria-label="Introduction">
   <div class="hero__inner">
-    <p class="eyebrow eyebrow--gold">Designer · Developer</p>
-    <h1 class="hero__title">I design products and build them.</h1>
-    <p class="hero__lede">
-      Design, front end, and backend, depending on what the project needs.
-    </p>
-    <a class="hero__cta" href="#work">View my work</a>
+    <div class="hero__lead">
+      <p class="eyebrow hero__eyebrow">Designer, developer</p>
+      <h1 class="hero__title">I design software<br />and then build it.</h1>
+      <p class="hero__lede">
+        Design, front end, and backend, depending on what the project needs.
+      </p>
+      <a class="hero__cta" href="/work">Work index</a>
+    </div>
+
+    <ul class="hero__products">
+      {products.map((p) => (
+        <li class="prod">
+          <p class="prod__name">{p.name}</p>
+          <p class="prod__desc">{p.desc}</p>
+          <a class="prod__link" href={p.href} target="_blank" rel="noopener">{p.label}</a>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
 
 <style>
-  .hero {
-    min-height: calc(100vh - var(--nav-h));
-    display: flex;
-    align-items: center;
-  }
-
   .hero__inner {
     max-width: 78rem;
-    width: 100%;
     margin: 0 auto;
-    padding: clamp(3rem, 8vw, 6rem) clamp(1.5rem, 5vw, 4rem);
+    padding: clamp(3rem, 7vw, 6rem) clamp(1.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+  }
+
+  .hero__lead {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.5rem;
+    gap: 1.1rem;
   }
 
+  .hero__eyebrow { color: var(--link); margin: 0; }
+
   .hero__title {
-    font-family: var(--font-sans);
-    font-weight: 800;
-    font-size: clamp(44px, 8vw, 96px);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
+    font-size: clamp(44px, 7.4vw, 104px);
+    line-height: 0.98;
+    letter-spacing: -0.038em;
     color: var(--ink);
-    max-width: 18ch;
   }
 
   .hero__lede {
+    margin: 0;
     max-width: 46ch;
-    font-size: clamp(16px, 1.6vw, 20px);
-    line-height: 1.55;
+    font-size: 20px;
+    line-height: 1.5;
     color: var(--ink-2);
   }
 
   .hero__cta {
-    margin-top: 0.5rem;
+    margin-top: 0.4rem;
     display: inline-flex;
     align-items: center;
     font-family: var(--font-mono);
     font-size: 13px;
     letter-spacing: 0.04em;
     text-decoration: none;
-    color: var(--cg-on-accent, #0f0f0f);
-    background: var(--accent);
-    padding: 0.85rem 1.6rem;
-    border-radius: var(--r-pill);
-    transition: transform 0.2s var(--ease-reveal), background 0.2s var(--ease-reveal);
+    color: var(--bg);
+    background: var(--ink);
+    padding: 0.8rem 1.4rem;
+    border-radius: var(--r-card);
+    transition: background 0.2s var(--ease-reveal);
   }
-  .hero__cta:hover {
-    transform: translateY(-2px);
+  .hero__cta:hover { background: var(--link-hover); color: var(--bg); }
+  .hero__cta:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+
+  /* --- ruled product rows --- */
+  .hero__products {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
-  .hero__cta:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
+  .prod {
+    border-top: 1px solid var(--rule);
+    padding: 0.85rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .prod:last-child { border-bottom: 1px solid var(--rule); }
+
+  .prod__name { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); }
+  .prod__desc { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+  .prod__link {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    color: var(--link);
+    align-self: flex-start;
+  }
+  .prod__link:hover { color: var(--link-hover); text-decoration: underline; }
+  .prod__link:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 3px; }
+
+  @media (max-width: 880px) {
+    .hero__inner { grid-template-columns: 1fr; align-items: start; }
+    .hero__title { font-size: clamp(38px, 10vw, 60px); }
+    .hero__lede { font-size: 17px; }
   }
 
   @media (prefers-reduced-motion: reduce) {

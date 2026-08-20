@@ -1,0 +1,86 @@
+---
+// Case-study figure 1 — the ceremony's cover beat. Recreated from
+// CeremonyCover.jsx: masthead, the "<city>, composed." title with the city set
+// in italic gold, the trip name, the rule, and the concierge's colophon in its
+// own voice ("I've read your N saves…"), over a slow Ken-Burns city plate.
+//
+// The real beat's plate is a generated street map from the product's
+// /api/cities/cover endpoint. A build-time dependency on a live API is the
+// wrong thing to ship in a portfolio, so the plate here is drawn on the same
+// principle — Chicago's orthogonal grid, a few heavier arteries, the river cut
+// diagonally through it. It is a stand-in for that art, not a copy of it.
+import ComposerFrame from './ComposerFrame.astro';
+import { trip, dayCount } from '../../data/ceremony';
+
+// Deterministic grid. Avenues every 46 units, streets every 38, with every
+// third line drawn heavier so the plate reads as a hierarchy of roads rather
+// than graph paper.
+const W = 600;
+const H = 800;
+const avenues = Array.from({ length: Math.floor(W / 46) + 1 }, (_, i) => i * 46);
+const streets = Array.from({ length: Math.floor(H / 38) + 1 }, (_, i) => i * 38);
+---
+
+<ComposerFrame label={`Concierge's composing ceremony, cover beat — "${trip.city}, composed."`}>
+  <div class="cover-art" aria-hidden="true">
+    <svg class="cover-art__grid" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
+      {avenues.map((x, i) => (
+        <line x1={x} y1="0" x2={x} y2={H} class:list={['ln', { 'ln--major': i % 3 === 0 }]} />
+      ))}
+      {streets.map((y, i) => (
+        <line x1="0" y1={y} x2={W} y2={y} class:list={['ln', { 'ln--major': i % 3 === 0 }]} />
+      ))}
+      {/* The river — the one thing that breaks Chicago's grid. */}
+      <path class="ln ln--river" d="M 0 452 L 214 452 L 268 398 L 268 0 M 268 398 L 268 452 L 322 506 L 322 800" fill="none" />
+    </svg>
+    <div class="cover-art__scrim"></div>
+  </div>
+
+  <h1 class="beat-title"><em>{trip.city},</em><br />composed.</h1>
+  <p class="beat-italic">{trip.name}</p>
+  <div class="beat-rule"></div>
+  <p class="beat-italic">
+    I've read your {trip.saveCount} saves. Here are {dayCount} days, drafted on {trip.drafted}. — your concierge
+  </p>
+
+  <Fragment slot="footer">
+    <span><span class="cmp__pulse"></span>thinking about day i…</span>
+    <span>{dayCount} days · {trip.city.toLowerCase()}</span>
+  </Fragment>
+</ComposerFrame>
+
+<style>
+  .cover-art {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .cover-art__grid {
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0.9;
+    /* Same 24s alternating drift as the product's .ceremony-cover-art__img. */
+    animation: cmp-kenburns 24s ease-in-out infinite alternate;
+  }
+  .ln {
+    stroke: var(--cg-gold);
+    stroke-width: 0.6;
+    stroke-opacity: 0.4;
+  }
+  .ln--major { stroke-width: 1.4; stroke-opacity: 0.68; }
+  .ln--river { stroke-width: 4; stroke-opacity: 0.72; }
+  .cover-art__scrim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 90% at 50% 38%, rgba(15, 15, 15, 0.18), rgba(15, 15, 15, 0.84) 76%);
+  }
+  @keyframes cmp-kenburns {
+    from { transform: scale(1.05) translate(0, 0); }
+    to   { transform: scale(1.18) translate(-2%, -3%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover-art__grid { animation: none; transform: scale(1.05); }
+  }
+</style>

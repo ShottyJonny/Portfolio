@@ -1,0 +1,62 @@
+---
+// Entry 07 — the composer split into three stages on one spine. The full
+// argument lives in the case study; this is the shape of it.
+const stages = [
+  { n: '01', name: 'Decision', detail: 'which places, which days, in what order' },
+  { n: '02', name: 'Labour',   detail: 'fetching, pacing, routing, and filling the gaps' },
+  { n: '03', name: 'Narrative', detail: 'the voice that makes a day read like a day' },
+];
+---
+
+<div class="sp">
+  <ol class="sp__list">
+    {stages.map((s) => (
+      <li class="sp__row">
+        <span class="sp__n">{s.n}</span>
+        <span class="sp__name">{s.name}</span>
+        <span class="sp__detail">{s.detail}</span>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .sp { background: var(--cg-card); border-radius: var(--r-chip); padding: 1rem 0.9rem; }
+  .sp__list { list-style: none; margin: 0; padding: 0 0 0 0.9rem; position: relative; }
+  .sp__list::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: var(--cg-hairline);
+  }
+  .sp__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'n name' '. detail';
+    gap: 2px 8px;
+    padding: 9px 0;
+  }
+  .sp__row::before {
+    content: '';
+    position: absolute;
+    left: -0.9rem;
+    top: 14px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cg-gold);
+  }
+  .sp__n { grid-area: n; font-family: var(--font-mono); font-size: 10px; color: var(--cg-gold); }
+  .sp__name { grid-area: name; font-size: 12.5px; font-weight: 600; color: var(--cg-ink); }
+  .sp__detail {
+    grid-area: detail;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    line-height: 1.55;
+    color: var(--cg-ink-2);
+  }
+</style>

@@ -1,0 +1,332 @@
+---
+import { work, FILTERS, titleWord, displayNumber } from '../data/work';
+import WorkMedia from './WorkMedia.astro';
+
+const total = work.length;
+---
+
+<section class="work" aria-labelledby="work-h1">
+  <header class="work__head">
+    <h1 class="work__title" id="work-h1">{titleWord(total)} examples, and what I did on each</h1>
+
+    <div class="work__toggle" role="group" aria-label="Layout" hidden data-toggle>
+      <button type="button" class="tg" data-layout="grid" aria-pressed="true">A — Grid</button>
+      <button type="button" class="tg" data-layout="index" aria-pressed="false">B — Index</button>
+    </div>
+  </header>
+
+  <div class="work__controls" hidden data-controls>
+    <div class="work__filters" role="group" aria-label="Filter examples">
+      {FILTERS.map((f) => (
+        <button type="button" class="fl" data-filter={f} aria-pressed={f === 'All' ? 'true' : 'false'}>{f}</button>
+      ))}
+    </div>
+    <p class="work__count" aria-live="polite" data-count>{total} of {total}</p>
+  </div>
+
+  <div class="work__body">
+    <div class="work__main">
+      <ul class="grid" data-view="grid">
+        {work.map((e, i) => (
+          <li
+            class="cell"
+            tabindex="0"
+            data-entry={e.n}
+            data-project={e.project}
+            data-discipline={e.discipline}
+            style={`--tone:${e.tone}`}
+          >
+            <div class="cell__media"><WorkMedia entry={e} /></div>
+            <p class="cell__n">{displayNumber(i)}</p>
+            <h2 class="cell__title">{e.title}</h2>
+            <p class="cell__did">{e.did}</p>
+            <ul class="chips cell__tags">{e.tags.map((t) => <li class="chip">{t}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+
+      <table class="idx" data-view="index" hidden>
+        <thead>
+          <tr><th scope="col">No.</th><th scope="col">Example &amp; contribution</th></tr>
+        </thead>
+        <tbody>
+          {work.map((e, i) => (
+            <tr
+              class="row"
+              tabindex="0"
+              data-entry={e.n}
+              data-project={e.project}
+              data-discipline={e.discipline}
+              style={`--tone:${e.tone}`}
+            >
+              <td class="row__n">{displayNumber(i)}</td>
+              <td class="row__cell">
+                <span class="row__title">{e.title}</span>
+                <span class="row__did">{e.did}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="work__preview" hidden data-preview aria-hidden="true">
+      {work.map((e) => (
+        <figure class="pv" data-preview-for={e.n} hidden>
+          <div class="pv__media"><WorkMedia entry={e} context="preview" /></div>
+          <figcaption class="pv__cap">{e.title}</figcaption>
+        </figure>
+      ))}
+    </aside>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.work');
+  if (root) {
+    // JS is running — reveal the controls that only mean anything with JS.
+    root.querySelectorAll<HTMLElement>('[data-toggle], [data-controls], [data-preview]')
+      .forEach((el) => (el.hidden = false));
+
+    const state = { layout: 'grid' as 'grid' | 'index', filter: 'All', hover: null as number | null };
+
+    const cells = [...root.querySelectorAll<HTMLElement>('.cell')];
+    const rows = [...root.querySelectorAll<HTMLElement>('.row')];
+    const items = [...cells, ...rows];
+    const previews = [...root.querySelectorAll<HTMLElement>('[data-preview-for]')];
+    const countEl = root.querySelector<HTMLElement>('[data-count]');
+    const total = cells.length;
+
+    const matches = (el: HTMLElement) =>
+      state.filter === 'All' ||
+      el.dataset.project === state.filter ||
+      el.dataset.discipline === state.filter;
+
+    const applyFilter = () => {
+      items.forEach((el) => (el.hidden = !matches(el)));
+      const shown = cells.filter((el) => !el.hidden).length;
+      if (countEl) countEl.textContent = `${shown} of ${total}`;
+    };
+
+    const applyLayout = () => {
+      root.querySelectorAll<HTMLElement>('[data-view]').forEach((v) => {
+        v.hidden = v.dataset.view !== state.layout;
+      });
+      root.querySelectorAll<HTMLElement>('.tg').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.layout === state.layout));
+      });
+    };
+
+    const applyHover = () => {
+      previews.forEach((p) => (p.hidden = Number(p.dataset.previewFor) !== state.hover));
+    };
+
+    root.querySelectorAll<HTMLElement>('.fl').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.filter = b.dataset.filter || 'All';
+        root.querySelectorAll<HTMLElement>('.fl').forEach((o) => {
+          o.setAttribute('aria-pressed', String(o.dataset.filter === state.filter));
+        });
+        applyFilter();
+      });
+    });
+
+    root.querySelectorAll<HTMLElement>('.tg').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.layout = (b.dataset.layout as 'grid' | 'index') || 'grid';
+        applyLayout();
+      });
+    });
+
+    // Hover AND focus — the preview must be reachable from the keyboard (§10).
+    // The cells and rows carry tabindex="0" for exactly this reason: nothing
+    // inside an entry is naturally focusable, so without it Tab skips every
+    // entry and these focus listeners can only ever fire from a synthetic
+    // event. `hidden` removes filtered-out entries and the inactive layout
+    // from the tab order automatically, so the sequence stays honest.
+    items.forEach((el) => {
+      const n = Number(el.dataset.entry);
+      const on = () => { state.hover = n; applyHover(); };
+      const off = () => { state.hover = null; applyHover(); };
+      el.addEventListener('mouseenter', on);
+      el.addEventListener('mouseleave', off);
+      el.addEventListener('focusin', on);
+      el.addEventListener('focusout', off);
+    });
+
+    applyFilter();
+    applyLayout();
+  }
+</script>
+
+<style>
+  .work {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem);
+  }
+
+  .work__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .work__title {
+    font-size: clamp(30px, 4.4vw, 60px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    max-width: 18ch;
+    color: var(--ink);
+  }
+
+  .work__toggle {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-track);
+    flex-shrink: 0;
+  }
+  .tg {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    padding: 0.45rem 0.8rem;
+    border: 0;
+    border-radius: var(--r-chip);
+    background: none;
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+  .tg[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+
+  .work__controls {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .work__filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fl {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-chip);
+    background: none;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .fl:hover { color: var(--ink); }
+  .fl[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .fl:focus-visible, .tg:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+  .work__count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    margin-left: auto;
+  }
+
+  .work__body {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+
+  /* --- grid --- */
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+  .cell {
+    border: 1px solid var(--hairline);
+    border-top: 2px solid var(--tone);
+    border-radius: var(--r-card);
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .cell:focus-visible,
+  .row:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  .cell__media { margin-bottom: 0.3rem; }
+  .cell__n {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--tone);
+  }
+  .cell__title { font-size: 17px; line-height: 1.2; letter-spacing: -0.015em; color: var(--ink); }
+  .cell__did { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .cell__tags { margin-top: auto; padding-top: 0.4rem; }
+
+  /* --- ruled index table --- */
+  .idx { width: 100%; border-collapse: collapse; }
+  .idx th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 0 0 0.6rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .row { border-bottom: 1px solid var(--hairline); }
+  .row td { padding: 0.85rem 0; vertical-align: baseline; }
+  .row__n {
+    width: 4rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--tone);
+  }
+  .row__cell { display: flex; flex-direction: column; gap: 2px; }
+  .row__title { font-weight: 600; font-size: 15px; color: var(--ink); }
+  .row__did { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+
+  /* --- hover preview (desktop only, §6.2) --- */
+  .work__preview {
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+    padding: 1rem;
+    min-height: 14rem;
+  }
+  .pv { margin: 0; }
+  .pv__cap {
+    margin-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 880px) {
+    .work__body { grid-template-columns: 1fr; }
+    .work__preview { display: none; }
+    .work__toggle { display: none; }
+  }
+</style>

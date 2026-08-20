@@ -1,0 +1,56 @@
+---
+// Entry 09 — the Town Hall palette. The real token set from Ledger.
+const tokens = [
+  { name: 'Emerald',        hex: '#02221e', role: 'ground' },
+  { name: 'Emerald 2',      hex: '#15392f', role: 'raised' },
+  { name: 'Panel',          hex: '#0d201c', role: 'recessed' },
+  { name: 'Antique Brass',  hex: '#c79a3f', role: 'accent' },
+  { name: 'Brass Bright',   hex: '#e2bb5f', role: 'accent on dark' },
+  { name: 'Brass Dark',     hex: '#735619', role: 'accent on parchment' },
+  { name: 'Parchment',      hex: '#efe5cf', role: 'document' },
+];
+---
+
+<div class="tk">
+  <ul class="tk__list">
+    {tokens.map((t) => (
+      <li class="tk__row">
+        <span class="tk__chip" style={`background:${t.hex}`}></span>
+        <span class="tk__name">{t.name}</span>
+        <span class="tk__hex">{t.hex}</span>
+        <span class="tk__role">{t.role}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .tk { background: var(--lg-emerald); border-radius: var(--r-chip); padding: 0.9rem; }
+  .tk__list { list-style: none; margin: 0; padding: 0; }
+  .tk__row {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    grid-template-areas: 'chip name hex' '. role role';
+    align-items: center;
+    gap: 2px 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--lg-hairline);
+  }
+  .tk__row:last-child { border-bottom: 0; }
+  .tk__chip {
+    grid-area: chip;
+    width: 14px; height: 14px;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(239, 229, 207, 0.25);
+  }
+  .tk__name { grid-area: name; font-size: 11.5px; font-weight: 600; color: var(--lg-parch); }
+  .tk__hex  { grid-area: hex; font-family: var(--font-mono); font-size: 10px; color: var(--lg-brass-br); }
+  .tk__role {
+    grid-area: role;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(239, 229, 207, 0.62); /* 5.87:1 on emerald; .5 measured 4.28:1 */
+  }
+</style>

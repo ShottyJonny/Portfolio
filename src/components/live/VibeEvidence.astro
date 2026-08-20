@@ -1,0 +1,266 @@
+---
+// Entry 04 — vibe tags with their evidence. Recreated from server/aiVibeTagger.js.
+//
+// The tagger asks Claude Haiku to fill a `record_attributes` tool call: for each
+// tag, a confidence and a short evidence string. Three rules in the parser are
+// what make a tag checkable rather than trustable, and all three are shown here:
+//
+//   • the tag must be copied exactly from the canonical list, or it is dropped
+//   • a non-finite confidence is dropped
+//   • whatever confidence comes back is clamped to LLM_CONFIDENCE_CAP = 0.85
+//
+// The cap is the interesting one and the one this entry dramatises: the model is
+// never allowed to report certainty, however sure it claims to be.
+//
+// The fourteen tags and the field descriptions are verbatim from that file. No
+// venue is named and no review is quoted — a confidence score and an evidence
+// line are model output, and inventing either against a real, named business
+// would be putting words in its reviews. The subject here is the contract, not
+// a sample of its output.
+const VIBE_TAGS = [
+  'outdoor seating', 'rooftop', 'waterfront', 'cozy', 'date night',
+  'brunch spot', 'family friendly', 'upscale', 'wine bar',
+  'craft cocktails', 'speakeasy', 'brewery', 'live music', 'late night',
+];
+const CAP = 0.85;
+
+const FIELDS = [
+  { key: 'tag', desc: 'One allowed tag, copied exactly from the list.' },
+  { key: 'confidence', desc: '0..1 — how strongly the reviews/flags/description support this tag.' },
+  { key: 'evidence', desc: 'Under 12 words: the quote or signal that justifies it.' },
+];
+
+// Shown chips: the first eight of the fourteen. The rest exist in the vocabulary
+// and are named in the footer count, not hidden.
+const SHOWN = VIBE_TAGS.slice(0, 8);
+---
+
+<div class="vibewrap">
+  <div class="vibe" data-vibe>
+    <p class="vibe__head">record_attributes</p>
+
+    <div class="vibe__chips" role="group" aria-label="Canonical vibe tags">
+      {SHOWN.map((t, i) => (
+        <button
+          type="button"
+          class:list={['chip', { 'is-on': i === 0 }]}
+          data-chip
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >{t}</button>
+      ))}
+    </div>
+
+    <div class="vibe__cap">
+      <p class="vibe__cap-label">
+        <span data-tag>{SHOWN[0]}</span>
+        <span class="vibe__cap-val" data-claim>recorded 0.72</span>
+      </p>
+      {/* The bar runs the full 0..1 range. The ceiling sits at 0.85 and the
+          band past it is struck, because the parser clamps into it — the model
+          can ask for 0.97 and still be recorded at 0.85. */}
+      <div class="bar" role="img" aria-label={`Confidence is clamped to a ceiling of ${CAP} out of 1`}>
+        <span class="bar__fill" data-fill></span>
+        <span class="bar__dead"></span>
+        <span class="bar__ceil"></span>
+      </div>
+      <p class="bar__scale"><span>0</span><span class="bar__ceil-tick">{CAP} cap</span><span>1</span></p>
+    </div>
+
+    <dl class="vibe__fields">
+      {FIELDS.map((f) => (
+        <div class="field">
+          <dt>{f.key}</dt>
+          <dd>{f.desc}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <p class="vibe__foot">
+      {VIBE_TAGS.length} canonical tags · anything off the list is discarded
+    </p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vibe]').forEach((root) => {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-chip]')];
+    const tag = root.querySelector<HTMLElement>('[data-tag]');
+    const fill = root.querySelector<HTMLElement>('[data-fill]');
+    const claim = root.querySelector<HTMLElement>('[data-claim]');
+    if (!chips.length) return;
+
+    // Each chip animates the bar to a different claimed confidence so the cap
+    // is visible doing its job: the last two claim past 0.85 and still land on
+    // it. These are positions on a scale, not scores attributed to any venue.
+    const CLAIMED = [0.72, 0.44, 0.61, 0.83, 0.35, 0.55, 0.97, 0.9];
+    const CAP = 0.85;
+
+    const pick = (i: number) => {
+      chips.forEach((c, n) => {
+        const on = n === i;
+        c.classList.toggle('is-on', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      if (tag) tag.textContent = chips[i].textContent;
+      const claimed = CLAIMED[i] ?? 0.5;
+      const recorded = Math.min(CAP, claimed);
+      const wasCapped = claimed > CAP;
+      if (fill) {
+        fill.style.width = `${recorded * 100}%`;
+        fill.classList.toggle('is-capped', wasCapped);
+      }
+      // The clamp is the point of the entry, so say it rather than only draw
+      // it: a claim above the ceiling is shown being brought down to it.
+      if (claim) {
+        claim.textContent = wasCapped
+          ? `claimed ${claimed} → recorded ${CAP}`
+          : `recorded ${recorded}`;
+        claim.classList.toggle('is-capped', wasCapped);
+      }
+    };
+
+    chips.forEach((c, i) => c.addEventListener('click', (e) => {
+      // The entry is a link in the work index; picking a chip is not a request
+      // to follow it.
+      e.preventDefault();
+      e.stopPropagation();
+      pick(i);
+    }));
+    pick(0);
+  });
+</script>
+
+<style>
+  /* container-type belongs on an ancestor — cqw in .vibe's own padding would
+     resolve against the viewport, not against .vibe. */
+  .vibewrap { container-type: inline-size; }
+  .vibe {
+    display: flex;
+    flex-direction: column;
+    gap: 3.4cqw;
+    padding: 5cqw;
+    background: var(--cg-card);
+    border: 1px solid var(--cg-hairline);
+    border-radius: var(--r-card);
+  }
+  .vibe__head {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: clamp(8px, 2.9cqw, 11px);
+    letter-spacing: 0.12em;
+    color: var(--cg-gold);
+  }
+
+  .vibe__chips { display: flex; flex-wrap: wrap; gap: 1.4cqw; }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: clamp(7.5px, 2.5cqw, 10px);
+    letter-spacing: 0.04em;
+    color: var(--cg-ink-3-aa);
+    background: transparent;
+    border: 1px solid var(--cg-hairline);
+    border-radius: var(--r-chip);
+    padding: 1.2cqw 2.2cqw;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .chip:hover { color: var(--cg-gold); border-color: rgba(224, 200, 130, 0.4); }
+  .chip.is-on {
+    color: var(--cg-black);
+    background: var(--cg-gold);
+    border-color: var(--cg-gold);
+  }
+  .chip:focus-visible { outline: 2px solid var(--cg-gold); outline-offset: 2px; }
+
+  .vibe__cap-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 2cqw;
+    margin: 0 0 1.6cqw;
+    font-family: var(--font-mono);
+    font-size: clamp(7.5px, 2.5cqw, 10px);
+    color: var(--cg-ink-2);
+  }
+  .vibe__cap-val { color: var(--cg-ink-3-aa); white-space: nowrap; }
+  /* A clamped claim is the interesting case, so it is the one that gets the
+     accent. #d98476 is Concierge's error red lifted to 6.23:1 on the card. */
+  .vibe__cap-val.is-capped { color: #d98476; }
+
+  .bar {
+    position: relative;
+    height: 2.6cqw;
+    min-height: 8px;
+    background: rgba(224, 200, 130, 0.1);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .bar__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--cg-gold);
+    transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Pressed up against the ceiling it could not pass. */
+  .bar__fill.is-capped { box-shadow: 2px 0 7px rgba(224, 200, 130, 0.85); }
+  /* The 0.85–1.0 band the parser will not issue into. */
+  .bar__dead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 85%;
+    right: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(224, 200, 130, 0.16) 0 2px,
+      transparent 2px 5px
+    );
+  }
+  .bar__ceil {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    left: 85%;
+    width: 1px;
+    background: var(--cg-gold);
+  }
+  .bar__scale {
+    display: flex;
+    justify-content: space-between;
+    margin: 1.2cqw 0 0;
+    font-family: var(--font-mono);
+    font-size: clamp(7px, 2.2cqw, 9px);
+    color: var(--cg-ink-3-aa);
+  }
+  .bar__ceil-tick { color: var(--cg-gold); }
+
+  .vibe__fields { margin: 0; display: flex; flex-direction: column; gap: 1.6cqw; }
+  .field { display: flex; gap: 2.4cqw; align-items: baseline; }
+  .field dt {
+    font-family: var(--font-mono);
+    font-size: clamp(7.5px, 2.4cqw, 10px);
+    color: var(--cg-gold);
+    flex: 0 0 auto;
+    min-width: 21cqw;
+  }
+  .field dd {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(8.5px, 2.8cqw, 12px);
+    line-height: 1.4;
+    color: var(--cg-ink-2);
+    min-width: 0;
+  }
+
+  .vibe__foot {
+    margin: 0;
+    padding-top: 2.4cqw;
+    border-top: 1px solid var(--cg-hairline);
+    font-family: var(--font-mono);
+    font-size: clamp(7px, 2.3cqw, 9.5px);
+    color: var(--cg-ink-3-aa);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar__fill { transition: none; }
+  }
+</style>

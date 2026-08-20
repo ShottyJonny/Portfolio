@@ -1,0 +1,232 @@
+---
+// Case-study figure 3 — the ceremony's closing beat. Recreated from
+// CeremonyClosing.jsx + CeremonyRoute.jsx: the trip's stops in day/time order,
+// connected by an orthogonal gold route that draws itself in while square nodes
+// light in sequence, under a colophon and three counting stats.
+//
+// The geometry is the product's own, ported in src/data/ceremony.ts — Web
+// Mercator in consistent radian units, contain-fit to the frame with a zoom so
+// the route bleeds off the edges, then horizontal-then-vertical hops so every
+// bend is 90° and echoes the street grid.
+//
+// The real component measures the path with getTotalLength() at runtime. It does
+// not need to here: an orthogonal path's length is the sum of its own segments,
+// so the dash length is computed at build time and no JS is needed to draw it.
+import ComposerFrame from './ComposerFrame.astro';
+import {
+  trip, allStops, dayCount, venueCount, reservationCount,
+  frameToPoints, orthogonalPath,
+} from '../../data/ceremony';
+
+// Matched to ComposerFrame's 3/4 panel so the route fills it rather than
+// letterboxing a phone-shaped viewBox into a squarer frame.
+const VIEW_W = 1050;
+const VIEW_H = 1400;
+const NODE_STAGGER_MS = 90;
+
+// The product zooms 1.3 so the route bleeds off a full-screen phone. As a
+// figure the whole route is the evidence, so this pulls back to a slight
+// bleed — enough that it still runs past the frame, not so much that the
+// northern Lincoln Park leg leaves the panel entirely.
+const points = frameToPoints(allStops, { width: VIEW_W, height: VIEW_H, zoom: 1.06 });
+const { d, nodes } = orthogonalPath(points);
+
+// Sum of |dx| + |dy| across the hops — exact for an axis-aligned path.
+const pathLength = points.reduce((sum, p, i) => (
+  i === 0 ? 0 : sum + Math.abs(p.x - points[i - 1].x) + Math.abs(p.y - points[i - 1].y)
+), 0);
+
+const stats = [
+  { num: dayCount, label: 'Days' },
+  { num: venueCount, label: 'Venues' },
+  { num: reservationCount, label: 'Reservations' },
+];
+---
+
+<ComposerFrame label={`Concierge's composing ceremony, closing beat — the ${venueCount}-stop ${trip.city} route drawing itself in`}>
+  <div class="closing" data-closing data-length={pathLength}>
+    <svg
+      class="route"
+      viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      {/* Rendered drawn. The script re-arms the dash only once it is running and
+          motion is welcome, so a JS failure leaves a complete route, not a
+          blank panel. */}
+      <path class="route__line" d={d} fill="none" data-line />
+      {nodes.map((n, i) => (
+        <rect
+          class="route__node"
+          x={n.x - 11}
+          y={n.y - 11}
+          width="22"
+          height="22"
+          style={`--i:${i}; animation-delay:${i * NODE_STAGGER_MS}ms`}
+        />
+      ))}
+    </svg>
+    <div class="route-scrim" aria-hidden="true"></div>
+
+    <div class="closing__inner">
+      <div class="seal">✦</div>
+      <h1 class="beat-title"><em>{trip.city},</em> composed.</h1>
+      <p class="beat-italic">
+        {venueCount} venues across {dayCount} days, drafted on {trip.drafted}.
+        May the city receive you well. — your concierge
+      </p>
+      <div class="stats">
+        {stats.map((s) => (
+          <div class="stat">
+            <div class="stat__num" data-count={s.num}>{s.num}</div>
+            <div class="stat__lbl">{s.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</ComposerFrame>
+
+<script>
+  const DRAW_MS = 1600;
+
+  document.querySelectorAll<HTMLElement>('[data-closing]').forEach((root) => {
+    const line = root.querySelector<SVGPathElement>('[data-line]');
+    const nums = [...root.querySelectorAll<HTMLElement>('[data-count]')];
+    const len = Number(root.dataset.length || 0);
+    // Reduced motion keeps the settled state the markup already renders: a
+    // complete route and the real numbers. Nothing to arm, nothing to run.
+    if (!line || !len || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const arm = () => {
+      line.style.strokeDasharray = String(len);
+      line.style.strokeDashoffset = String(len);
+      nums.forEach((n) => (n.textContent = '0'));
+      root.classList.remove('is-drawn');
+    };
+
+    const release = () => {
+      void line.getBoundingClientRect(); // force layout so the transition runs
+      requestAnimationFrame(() => {
+        line.style.strokeDashoffset = '0';
+        root.classList.add('is-drawn');
+        countUp();
+      });
+    };
+
+    const countUp = () => {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / 1100);
+        nums.forEach((n) => {
+          n.textContent = String(Math.round(t * Number(n.dataset.count || 0)));
+        });
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    arm();
+
+    // Replay when the figure comes back into view — the draw-on is the whole
+    // point of the beat and a reader who scrolls past it should not miss it.
+    let playing = false;
+    new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting && !playing) {
+          playing = true;
+          release();
+        } else if (!e.isIntersecting && playing) {
+          playing = false;
+          setTimeout(arm, DRAW_MS);
+        }
+      }
+    }, { threshold: 0.35 }).observe(root);
+  });
+</script>
+
+<style>
+  .closing {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .route {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+  .route__line {
+    stroke: var(--cg-gold);
+    /* 9, not the product's 2.5: the same viewBox is scaled into a figure a
+       quarter of a phone's width, where 2.5 lands under half a pixel. */
+    stroke-width: 9;
+    stroke-opacity: 0.9;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    transition: stroke-dashoffset 1600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .route__node { fill: var(--cg-gold); opacity: 0.95; }
+  /* Only once the script has armed the draw do the nodes start dark and light
+     in sequence; unarmed they are simply lit. */
+  .closing.is-drawn .route__node { animation: cmp-node-in 400ms ease-out backwards; }
+  @keyframes cmp-node-in { from { opacity: 0 } to { opacity: 0.95 } }
+
+  .route-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(15, 15, 15, 0.58) 34%,
+      rgba(15, 15, 15, 0.58) 74%,
+      transparent 100%
+    );
+  }
+  .closing__inner {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 5cqw;
+  }
+  .seal {
+    font-size: clamp(16px, 5.1cqw, 30px);
+    color: var(--cg-gold);
+    margin: 0 0 2cqw;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3.6cqw;
+    margin: 4.6cqw 0 0;
+    width: 100%;
+  }
+  .stat__num {
+    font-size: clamp(16px, 8.2cqw, 44px);
+    line-height: 1;
+    color: var(--cg-gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat__lbl {
+    font-family: var(--font-mono);
+    font-size: clamp(7.5px, 2.3cqw, 11px);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cg-ink-3-aa);
+    margin-top: 1cqw;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .route__line { transition: none; }
+    .route__node { animation: none; }
+  }
+</style>
