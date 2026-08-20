@@ -91,9 +91,8 @@ export const work: WorkEntry[] = [
     did: 'I built the Claude Haiku tagger to return a confidence score and the review text it drew from, so a vibe tag can be checked rather than trusted.',
     tags: ['Claude Haiku', 'Confidence', 'Evidence'],
     media: {
-      kind: 'pending',
-      file: 'vibe-tagger.png',
-      note: 'tag chips + evidence popover',
+      kind: 'live',
+      component: 'VibeEvidence',
     },
   },
   {
@@ -105,9 +104,8 @@ export const work: WorkEntry[] = [
     did: 'I wrote the curation pass that names the local canon and culls tourist traps, with a count-parity guarantee so the list never quietly shrinks.',
     tags: ['Curation', 'Count parity'],
     media: {
-      kind: 'pending',
-      file: 'curation-diff.png',
-      note: 'before/after ranked list',
+      kind: 'live',
+      component: 'CurationDiff',
     },
   },
   {

@@ -1,0 +1,257 @@
+---
+// Entry 05 — curation that drops the traps. Recreated from
+// server/curation/honestCurate.js and honestCull.js.
+//
+// The pass asks Claude for a `record_verdicts` tool call per venue — an
+// honest_line under twelve words drawn from the reviews, a taste_score out of
+// 100, and a trap_flag. Two rules from that file are what this shows:
+//
+//   Stage 5, rank: traps do not get deleted, they get sent to the back.
+//     if (!!a._trap !== !!b._trap) return a._trap ? 1 : -1
+//     ...then by taste_score, discovery leading ties.
+//
+//   Count parity: the pass over-fetches by a BENCH before it ranks, and only
+//     then slices to targetCount. Demoting a trap therefore costs the list
+//     nothing — a bench candidate moves up into the gap and the count holds.
+//     That is the guarantee: the list never quietly shrinks.
+//
+// NO VENUE IS NAMED. A taste_score and a trap_flag are model judgements about a
+// real business, and attaching invented ones to a named Chicago restaurant on a
+// public portfolio would be publishing a slur it never earned. The rows are
+// category descriptors, and the scores are positions on a scale chosen to make
+// the rank rule legible — the mechanism is real, the verdicts are not claimed.
+const TARGET = 6;
+
+// `pop` is the popularity signal the raw list is ordered by; `taste` is the
+// de-biased score the pass ranks on. The gap between the two orders is the
+// whole argument.
+const ROWS = [
+  { id: 'a', label: 'Rooftop bar',            price: '$$$', pop: '4.7 · 18k',  taste: 61, trap: true },
+  { id: 'b', label: 'Riverside patio',        price: '$$',  pop: '4.6 · 9.2k', taste: 84, trap: false },
+  { id: 'c', label: 'Neighbourhood wine bar', price: '$$',  pop: '4.5 · 1.1k', taste: 91, trap: false },
+  { id: 'd', label: 'Late-night counter',     price: '$',   pop: '4.4 · 6.8k', taste: 73, trap: false },
+  { id: 'e', label: 'Museum café',            price: '$$',  pop: '4.4 · 14k',  taste: 58, trap: true },
+  { id: 'f', label: 'Corner brewery',         price: '$$',  pop: '4.3 · 880',  taste: 88, trap: false },
+  { id: 'g', label: 'Market stall',           price: '$',   pop: '4.2 · 430',  taste: 86, trap: false, bench: true },
+];
+
+// As found: popularity order, bench still on the bench.
+const FOUND = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+
+// As curated: non-traps by taste, then traps — the file's own comparator.
+const CURATED = [...ROWS]
+  .sort((x, y) => (x.trap !== y.trap ? (x.trap ? 1 : -1) : y.taste - x.taste))
+  .map((r) => r.id);
+---
+
+<div class="cdwrap">
+  <div class="cd" data-cd data-found={JSON.stringify(FOUND)} data-curated={JSON.stringify(CURATED)}>
+    <div class="cd__top">
+      <div class="cd__toggle" role="radiogroup" aria-label="Curation state">
+        <button type="button" role="radio" aria-checked="true" class="cd__opt is-on" data-state="found">As found</button>
+        <button type="button" role="radio" aria-checked="false" class="cd__opt" data-state="curated">As curated</button>
+      </div>
+      <span class="cd__count" aria-live="polite"><span data-kept>{TARGET}</span> of {TARGET} kept</span>
+    </div>
+
+    <ol class="cd__list" data-list>
+      {ROWS.map((r) => (
+        <li
+          class:list={['row', { 'is-bench': r.bench }]}
+          data-row={r.id}
+          data-taste={r.taste}
+          data-trap={r.trap ? '1' : '0'}
+          style={`order:${FOUND.indexOf(r.id)}`}
+        >
+          <span class="row__rank" data-rank>{FOUND.indexOf(r.id) + 1}</span>
+          <span class="row__label">{r.label} <span class="row__price">{r.price}</span></span>
+          <span class="row__metric" data-metric>{r.pop}</span>
+          {r.trap && <span class="row__trap" data-trapflag hidden>trap</span>}
+        </li>
+      ))}
+    </ol>
+
+    <p class="cd__note" data-note>
+      Ordered by rating and review count — the signal a tourist trap is best at.
+    </p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cd]').forEach((root) => {
+    const opts = [...root.querySelectorAll<HTMLButtonElement>('[data-state]')];
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const note = root.querySelector<HTMLElement>('[data-note]');
+    const kept = root.querySelector<HTMLElement>('[data-kept]');
+    if (!opts.length || !rows.length) return;
+
+    const TARGET = 6;
+    const found: string[] = JSON.parse(root.dataset.found || '[]');
+    const curated: string[] = JSON.parse(root.dataset.curated || '[]');
+    const NOTES: Record<string, string> = {
+      found: 'Ordered by rating and review count — the signal a tourist trap is best at.',
+      curated: 'Ranked by taste_score with traps sent to the back. The bench fills the gap, so six stay six.',
+    };
+
+    const apply = (state: string) => {
+      const order = state === 'curated' ? curated : found;
+      rows.forEach((row) => {
+        const id = row.dataset.row || '';
+        const i = order.indexOf(id);
+        row.style.order = String(i);
+        const rank = row.querySelector<HTMLElement>('[data-rank]');
+        const metric = row.querySelector<HTMLElement>('[data-metric]');
+        const trap = row.querySelector<HTMLElement>('[data-trapflag]');
+        // Past TARGET the row is below the cut: on the bench before the pass,
+        // and cut by it after.
+        row.classList.toggle('is-out', i >= TARGET);
+        row.classList.toggle('is-curated', state === 'curated');
+        if (rank) rank.textContent = String(i + 1);
+        if (metric) metric.textContent = state === 'curated'
+          ? `${row.dataset.taste}`
+          : (metric.dataset.pop ??= metric.textContent || '');
+        if (trap) trap.hidden = state !== 'curated';
+      });
+      if (note) note.textContent = NOTES[state] ?? '';
+      if (kept) kept.textContent = String(TARGET);
+      opts.forEach((o) => {
+        const on = o.dataset.state === state;
+        o.classList.toggle('is-on', on);
+        o.setAttribute('aria-checked', String(on));
+      });
+    };
+
+    // Stash the popularity string before the first swap overwrites it.
+    rows.forEach((r) => {
+      const m = r.querySelector<HTMLElement>('[data-metric]');
+      if (m) m.dataset.pop = m.textContent || '';
+    });
+
+    opts.forEach((o) => o.addEventListener('click', (e) => {
+      // The entry is a link in the work index.
+      e.preventDefault();
+      e.stopPropagation();
+      apply(o.dataset.state || 'found');
+    }));
+
+    apply('found');
+  });
+</script>
+
+<style>
+  .cdwrap { container-type: inline-size; }
+  .cd {
+    display: flex;
+    flex-direction: column;
+    gap: 3cqw;
+    padding: 5cqw;
+    background: var(--cg-card);
+    border: 1px solid var(--cg-hairline);
+    border-radius: var(--r-card);
+  }
+
+  .cd__top { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; }
+  .cd__toggle {
+    display: inline-flex;
+    gap: 1cqw;
+    padding: 1cqw;
+    border: 1px solid var(--cg-hairline);
+    border-radius: var(--r-track);
+  }
+  .cd__opt {
+    font-family: var(--font-mono);
+    font-size: clamp(7.5px, 2.5cqw, 10px);
+    letter-spacing: 0.06em;
+    color: var(--cg-ink-3-aa);
+    background: transparent;
+    border: none;
+    padding: 1.4cqw 2.6cqw;
+    border-radius: var(--r-chip);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .cd__opt:hover { color: var(--cg-gold); }
+  .cd__opt.is-on { background: rgba(224, 200, 130, 0.14); color: var(--cg-gold); }
+  .cd__opt:focus-visible { outline: 2px solid var(--cg-gold); outline-offset: 2px; }
+  .cd__count {
+    font-family: var(--font-mono);
+    font-size: clamp(7px, 2.3cqw, 9.5px);
+    color: var(--cg-ink-3-aa);
+    white-space: nowrap;
+  }
+
+  .cd__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .row {
+    display: flex;
+    align-items: baseline;
+    gap: 2.4cqw;
+    padding: 1.9cqw 0;
+    border-top: 1px solid var(--cg-hairline);
+    transition: opacity 300ms ease, border-color 300ms ease;
+  }
+  .row:first-child { border-top: none; }
+  /* Below the cut: on the bench before the pass, cut by it after. Dimmed
+     rather than hidden — the point is that the seventh candidate exists. */
+  .row.is-out { opacity: 0.34; }
+  .row.is-out .row__label { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+  .row__rank {
+    font-family: var(--font-mono);
+    font-size: clamp(7px, 2.3cqw, 9.5px);
+    color: var(--cg-ink-3-aa);
+    flex: 0 0 auto;
+    min-width: 4cqw;
+  }
+  .row__label {
+    font-family: var(--font-sans);
+    font-size: clamp(8.5px, 2.9cqw, 12.5px);
+    color: var(--cg-ink);
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .row__price { color: var(--cg-ink-3-aa); font-family: var(--font-mono); font-size: 0.85em; }
+  .row__metric {
+    font-family: var(--font-mono);
+    font-size: clamp(7px, 2.3cqw, 9.5px);
+    color: var(--cg-ink-3-aa);
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .row.is-curated .row__metric { color: var(--cg-gold); }
+  .row__trap {
+    font-family: var(--font-mono);
+    font-size: clamp(6.5px, 2.1cqw, 9px);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    /* Concierge's own error red is #c75d5d, which measures 4.4:1 on the card
+       and leaves no headroom. Lifted to 6.23:1, the same move --cg-ink-3-aa
+       makes for the product's dim tier. --cg-bordeaux is a light-mode tone
+       and would be 1.54:1 here. */
+    color: #d98476;
+    background: rgba(224, 200, 130, 0.1);
+    border-radius: var(--r-chip);
+    padding: 0.4cqw 1.4cqw;
+    flex: 0 0 auto;
+  }
+
+  .cd__note {
+    margin: 0;
+    padding-top: 2.4cqw;
+    border-top: 1px solid var(--cg-hairline);
+    font-family: var(--font-mono);
+    font-size: clamp(7px, 2.3cqw, 9.5px);
+    line-height: 1.5;
+    color: var(--cg-ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row { transition: none; }
+  }
+</style>

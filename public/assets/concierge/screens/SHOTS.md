@@ -34,23 +34,27 @@ behind that frame is ~30× the bytes for no visible gain.
 
 Earlier `map-chicago.png` attempt (a trip-summary page capture, from a browser session) was rejected — it was a route/connection diagram, not a street map. Also tried pulling the map art directly from the web app's city-cover API (`conciergeapp.vip/api/cities/cover?city=...`) — real and dense enough, but Jon's own native-app screenshot (above) is better: same map, plus real app chrome, and it's genuinely mobile-sourced rather than a desktop browser session.
 
-## Work index queue (spec §9)
+## Work index queue (spec §9) — empty
 
-**Amended 2026-08-20.** The three `composer-*` case-study figures are struck from
-this queue: they are live recreations now, not captures (spec §7.2). The trip id
-here was `/trips/135`, which 404s — the live Chicago trip is `/trips/158`.
+**Amended 2026-08-20. Nothing on the work index is waiting on a capture.**
 
-`trip-itinerary.png` is struck too — entry 06 is the live `TripPacing`
-recreation now. It was blocked on the same problem that killed the case-study
-captures: no venue on this trip carries a photo, so the screen renders its
-no-photo fallback and a capture is grey tiles. Do not click the pacing dial on a
-live trip to stage any shot: it POSTs to `/api/trips/:id/days/:dayId/repace` and
-rewrites the day.
+All six queued shots are struck. The three `composer-*` case-study figures and
+`trip-itinerary.png`, `vibe-tagger.png` and `curation-diff.png` are live
+recreations now — `ComposerCover`, `ComposerDaySpread`, `ComposerClosing`,
+`TripPacing`, `VibeEvidence` and `CurationDiff` under `src/components/live/`.
+See spec §7.2, §6.4.1 and §6.4.2.
 
-The rest render as styled hatched placeholders until captured — the site is
-complete and shippable without them.
+Two things worth keeping, since both cost real time to find:
 
-| Filename | Screen | Feeds |
-|---|---|---|
-| `vibe-tagger.png` | tag chips + evidence popover | Work index, entry 04 |
-| `curation-diff.png` | before/after ranked list | Work index, entry 05 |
+- **The trip id in this file was `/trips/135`, which 404s.** The live Chicago
+  trip is `/trips/158`.
+- **No venue on that trip carries a photo.** Any screen built on venue imagery —
+  the itinerary, the ceremony's day spread — renders its no-photo fallback, so a
+  capture is a column of grey tiles. Drop photos onto the venues before
+  attempting any of those shots.
+
+**Do not click the pacing dial on a live trip to stage a shot.** It POSTs to
+`/api/trips/:id/days/:dayId/repace` and rewrites the day.
+
+`ios-companion.png` still stands, and stays a placeholder by design until the
+Ledger iOS app exists — that card's subject is that the work is unfinished.
