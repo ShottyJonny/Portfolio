@@ -149,7 +149,7 @@ Array order is display order (Concierge 8, Ledger 5, Photography 3). The **displ
 | 03 | Concierge | Interaction | Boards as photo collages | capture — `boards-index-mobile.webp` |
 | 04 | Concierge | Systems | Vibe tags with their evidence | **pending** — `vibe-tagger.png` |
 | 05 | Concierge | Systems | Curation that drops the traps | **pending** — `curation-diff.png` |
-| 06 | Concierge | Interaction | Itinerary pacing | **pending** — `trip-itinerary.png` |
+| 06 | Concierge | Interaction | Itinerary pacing | **live** — `TripPacing` |
 | 07 | Concierge | Systems | Composer v2: decision and labour split | diagram — `ComposerSpine` |
 | 08 | Concierge | Systems | Anchors spread across days | diagram — `AnchorDistribution` |
 | 09 | Ledger | Design system | The Town Hall palette | diagram — `TokensDiagram` |
@@ -161,7 +161,13 @@ Array order is display order (Concierge 8, Ledger 5, Photography 3). The **displ
 | 15 | Photography | Systems | Checkout on serverless functions | capture — `urban-sisyphus.jpg` |
 | 16 | Photography | Systems | Installable and offline | capture — `never-sleeps.jpg` |
 
-Totals: 6 captures, 2 live recreations, 5 diagrams, 3 pending. Per-project counts feeding the home cards: Concierge 8, Ledger 5, Photography 3.
+Totals: 6 captures, 3 live recreations, 5 diagrams, 2 pending. *(Amended 2026-08-20: entry 06 moved from pending to live — see §6.4.1.)* Per-project counts feeding the home cards: Concierge 8, Ledger 5, Photography 3.
+
+**Entry 06 resolution (amended 2026-08-20).** Specced as a capture of `/trips/158`'s itinerary; now the live `TripPacing` recreation. Two reasons, the same pair that moved the case-study figures in §7.2. The capture is not available — no venue on the trip carries a photograph, so the real screen renders its no-photo fallback and a screenshot is a column of grey tiles. And it is the wrong medium: pacing is a control, and a still of a control shows nothing.
+
+The recreation is built from `PacingDial.jsx` and the endpoint behind it, `POST /api/trips/:id/days/:dayId/repace`. Every string is real — day 4's venues and times in order, and the pacing rule under each level verbatim from that endpoint's own system prompt. The levels select honest subsets of the real day: calm keeps the anchor alone, balanced adds two orbits, full adds three, which is the server's rule applied to real stops.
+
+The anchor never drops, because the endpoint's hard rule is that it cannot. That constraint is the design decision the entry is about, so the recreation shows the rule beside its effect rather than only the effect.
 
 **Entry 12 resolution.** Both the live compass recreation and `LedgerFloor`'s genuine `ledger-capture.mp4` want this slot. **The live recreation wins** — it is interactive, it is the thing being described, and it degrades to a static settled state under reduced motion. `LedgerFloor.astro` is retired from the page; `ledger-capture.mp4` stays committed in the repo for a future Ledger case study. `SHOTS.md` already holds the Floor capture at "do not capture until it's settled", so nothing is lost by not featuring it now.
 
@@ -236,17 +242,16 @@ Stop coordinates are published landmark positions, not the app's stored `lat`/`l
 
 ## 9. Shot queue
 
-**Amended 2026-08-20:** the three `composer-*` case-study shots are struck — those figures are live recreations now (§7.2). Three capturable screens, to be appended to the existing `SHOTS.md` manifests:
+**Amended 2026-08-20:** the three `composer-*` case-study shots and `trip-itinerary.png` are struck — those four are live recreations now (§7.2, §6.4.1). Two capturable screens, to be appended to the existing `SHOTS.md` manifests:
 
 | File | Screen | Manifest |
 |---|---|---|
 | `vibe-tagger.png` | tag chips + evidence popover | Concierge |
 | `curation-diff.png` | before/after ranked list | Concierge |
-| `trip-itinerary.png` | Calm / Balanced / Full pacing | Concierge — *already listed as "Jon provides"* |
 
 Plus `ios-companion.png`, which stays a placeholder by design until the Ledger iOS app exists.
 
-All three go through the existing `npm run shots` pipeline. The site is complete and shippable without them — each renders as a styled placeholder.
+Both go through the existing `npm run shots` pipeline. The site is complete and shippable without them — each renders as a styled placeholder.
 
 ## 10. Accessibility
 

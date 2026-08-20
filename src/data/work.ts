@@ -119,9 +119,8 @@ export const work: WorkEntry[] = [
     did: 'I built Calm, Balanced, and Full as real pacing options that change how many stops land in a day.',
     tags: ['Pacing', 'Itinerary'],
     media: {
-      kind: 'pending',
-      file: 'trip-itinerary.png',
-      note: 'Calm / Balanced / Full pacing',
+      kind: 'live',
+      component: 'TripPacing',
     },
   },
   {

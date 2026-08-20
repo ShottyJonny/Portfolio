@@ -40,13 +40,12 @@ Earlier `map-chicago.png` attempt (a trip-summary page capture, from a browser s
 this queue: they are live recreations now, not captures (spec §7.2). The trip id
 here was `/trips/135`, which 404s — the live Chicago trip is `/trips/158`.
 
-Note that `trip-itinerary.png` is blocked on the same problem that killed the
-case-study captures: no venue on this trip carries a photo, so the screen renders
-its no-photo fallback and a capture is grey tiles. Either drop photos onto the
-venues first, or recreate the pacing dial the way the ceremony beats were done —
-`packages/web/src/components/trip/PacingDial.jsx` is 73 lines. Do not click the
-dial on a live trip to stage a shot: it POSTs to `/api/trips/:id/days/:dayId/repace`
-and rewrites the day.
+`trip-itinerary.png` is struck too — entry 06 is the live `TripPacing`
+recreation now. It was blocked on the same problem that killed the case-study
+captures: no venue on this trip carries a photo, so the screen renders its
+no-photo fallback and a capture is grey tiles. Do not click the pacing dial on a
+live trip to stage any shot: it POSTs to `/api/trips/:id/days/:dayId/repace` and
+rewrites the day.
 
 The rest render as styled hatched placeholders until captured — the site is
 complete and shippable without them.
@@ -55,4 +54,3 @@ complete and shippable without them.
 |---|---|---|
 | `vibe-tagger.png` | tag chips + evidence popover | Work index, entry 04 |
 | `curation-diff.png` | before/after ranked list | Work index, entry 05 |
-| `trip-itinerary.png` | Calm / Balanced / Full pacing (already listed above) | Work index, entry 06 |
