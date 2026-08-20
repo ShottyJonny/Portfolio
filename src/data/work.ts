@@ -204,7 +204,7 @@ export const work: WorkEntry[] = [
     tags: ['Aspect ratio', 'Print'],
     media: {
       kind: 'capture',
-      src: '/assets/photography/gold-rust.jpg',
+      src: '/assets/photography/gold-rust.webp',
       alt: 'Gold Rust — one of the photographs sold as a print',
       frame: 'plain',
     },
@@ -219,7 +219,7 @@ export const work: WorkEntry[] = [
     tags: ['Stripe', 'Netlify Functions', 'Supabase'],
     media: {
       kind: 'capture',
-      src: '/assets/photography/urban-sisyphus.jpg',
+      src: '/assets/photography/urban-sisyphus.webp',
       alt: 'Urban Sisyphus — one of the photographs sold as a print',
       frame: 'plain',
     },
@@ -234,7 +234,7 @@ export const work: WorkEntry[] = [
     tags: ['PWA', 'Offline'],
     media: {
       kind: 'capture',
-      src: '/assets/photography/never-sleeps.jpg',
+      src: '/assets/photography/never-sleeps.webp',
       alt: 'Never Sleeps — one of the photographs sold as a print',
       frame: 'plain',
     },
